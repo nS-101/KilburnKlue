@@ -1,0 +1,90 @@
+/* Reset + base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+}
+
+/* Page background */
+body {
+    min-height: 100vh;
+    background-color: #0f1115;
+    color: #eaeaea;
+}
+
+/* Main layout */
+.container {
+    display: flex;
+    height: 100vh;
+}
+
+/* Panels */
+.panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Slight contrast between panels */
+.left {
+    background-color: #141820;
+}
+
+.right {
+    background-color: #10141c;
+}
+
+/* Text */
+h2 {
+    font-size: 2rem;
+}
+
+p {
+    color: #b0b0b0;
+    text-align: center;
+}
+
+h1 {
+    font-family: "Playfair Display", "Times New Roman", serif;
+    font-size: 3rem;              /* Large but not obnoxious */
+    font-weight: 700;             /* Strong title weight */
+    letter-spacing: 0.04em;       /* Slightly spaced for gravitas */
+    margin: 2rem 0 1.5rem 0;
+
+    text-align: left;             /* Title anchors the page */
+}
+h1::after {
+    content: "";
+    display: block;
+    width: 90px;
+    height: 2px;
+    margin-top: 1rem;
+
+    background-color: #ff7a18;
+    opacity: 0.85;
+}
+
+
+/* Buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    background-color: #ff7a18;
+    color: #000;
+    text-decoration: none;
+
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn:hover {
+    background-color: #ff9a3c;
+    transform: translateY(-2px);
+}
