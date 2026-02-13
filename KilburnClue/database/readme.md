@@ -1,1 +1,0 @@
-# Run the init_db.py first if you don't have the database when cloning the file on gitlab
