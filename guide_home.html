@@ -5,14 +5,177 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kilburn Klues</title>
     <link rel="stylesheet" href="stylesheet.css">
+    <style>
+        .carousel-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+            gap: 1rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .carousel-container img {
+            max-width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .carousel-btn {
+            background: rgba(255, 122, 24, 0.15);
+            border: 1.5px solid #ff7a18;
+            color: #ff7a18;
+            font-size: 2rem;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .carousel-btn:hover {
+            background: #ff7a18;
+            color: #000;
+        }
+
+        .carousel-caption {
+            text-align: center;
+            color: #b0b0b0;
+            font-size: 0.95rem;
+        }
+
+        .carousel-caption .description {
+            font-size: 1.2rem;
+            color: #eaeaea;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .carousel-counter {
+            color: #ff7a18;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .carousel-tags {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 0.25rem;
+        }
+
+        .carousel-tag {
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .tag-floor {
+            background: rgba(255, 122, 24, 0.15);
+            color: #ff9a3c;
+        }
+
+        .tag-difficulty {
+            background: rgba(100, 200, 120, 0.15);
+            color: #6cc880;
+        }
+    </style>
 </head>
 <body>
     <header class="top-bar">
-    <h1>Kilburn Klues - Guide</h1>
-    <a href="index.html" class="login-btn">Home</a>
-</header>
+        <h1>Kilburn Klues - Guide</h1>
+        <a href="index.html" class="login-btn">Home</a>
+    </header>
 
-<img src="IMG_0606.jpg" alt="testImg">
+    <div class="carousel-wrapper">
+        <div class="carousel-container">
+            <button class="carousel-btn" id="prevBtn" aria-label="Previous image">&#8249;</button>
+            <img id="carouselImg" src="" alt="">
+            <button class="carousel-btn" id="nextBtn" aria-label="Next image">&#8250;</button>
+        </div>
+        <div class="carousel-caption">
+            <div class="description" id="captionDesc"></div>
+            <div class="carousel-tags" id="captionTags"></div>
+        </div>
+        <div class="carousel-counter" id="counter"></div>
+    </div>
 
+    <script>
+        const basePath = "images/Kilburn Building Photos/Named Images/";
+
+        // Image data from CSV + the extra LoungeOver image found in the folder
+        const images = [
+            { file: "Staircase6_Two_Hard.jpg",       description: "Staircase6",    floor: "Two", difficulty: "Hard"   },
+            { file: "MainElevator_Two_Easy.jpg",      description: "MainElevator",  floor: "Two", difficulty: "Easy"   },
+            { file: "Plant_Two_Hard.jpg",             description: "Plant",         floor: "Two", difficulty: "Hard"   },
+            { file: "EmergExit_Two_Hard.jpg",         description: "EmergExit",     floor: "Two", difficulty: "Hard"   },
+            { file: "StaffRoom_Two_Hard.jpg",         description: "StaffRoom",     floor: "Two", difficulty: "Hard"   },
+            { file: "ChalkBoard_Two_Hard.jpg",        description: "ChalkBoard",    floor: "Two", difficulty: "Hard"   },
+            { file: "Lab2.25_Two_Easy.jpg",           description: "Lab2.25",       floor: "Two", difficulty: "Easy"   },
+            { file: "Class2.19_Two_Easy.jpg",         description: "Class2.19",     floor: "Two", difficulty: "Easy"   },
+            { file: "PrayerRoom_Two_Medium.jpg",      description: "PrayerRoom",    floor: "Two", difficulty: "Medium" },
+            { file: "Museum_One_Easy.jpg",            description: "Museum",        floor: "One", difficulty: "Easy"   },
+            { file: "ITCorridor_One_Easy.jpg",        description: "ITCorridor",    floor: "One", difficulty: "Easy"   },
+            { file: "Theater1.4_One_Medium.jpg",      description: "Theater1.4",    floor: "One", difficulty: "Medium" },
+            { file: "LoungeOver_One_Easy.jpg",        description: "LoungeOver",    floor: "One", difficulty: "Easy"   }
+        ];
+
+        let current = 0;
+
+        const imgEl     = document.getElementById("carouselImg");
+        const descEl    = document.getElementById("captionDesc");
+        const tagsEl    = document.getElementById("captionTags");
+        const counterEl = document.getElementById("counter");
+        const prevBtn   = document.getElementById("prevBtn");
+        const nextBtn   = document.getElementById("nextBtn");
+
+        function show(index) {
+            const item = images[index];
+            imgEl.src = basePath + item.file;
+            imgEl.alt = item.description;
+            descEl.textContent = item.description;
+            tagsEl.innerHTML =
+                `<span class="carousel-tag tag-floor">Floor ${item.floor}</span>` +
+                `<span class="carousel-tag tag-difficulty">${item.difficulty}</span>`;
+            counterEl.textContent = `${index + 1} / ${images.length}`;
+        }
+
+        prevBtn.addEventListener("click", () => {
+            current = (current - 1 + images.length) % images.length;
+            show(current);
+        });
+
+        nextBtn.addEventListener("click", () => {
+            current = (current + 1) % images.length;
+            show(current);
+        });
+
+        // Keyboard navigation
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowLeft")  prevBtn.click();
+            if (e.key === "ArrowRight") nextBtn.click();
+        });
+
+        // Start
+        show(0);
+    </script>
 </body>
 </html>
