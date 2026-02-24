@@ -64,7 +64,7 @@
     </header>
 
     <div class="filter-bar" style="text-align: center; padding: 20px;">
-        <label for="tag-filter">Filter by Category:</label>
+        <label for="tag-filter">Filter by Category(Floor/Difficulty):</label>
         <select id="tag-filter" onchange="location = this.value;">
             <option value="{{ url_for('guide') }}">All Images</option>
             {% for t in tags %}
