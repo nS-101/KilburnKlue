@@ -15,171 +15,41 @@
     <div class="container game-container">
         <div class="game-header">
             <div class="progress">
-                Question <span id="question-number">1</span> / <span id="total-questions">{{ total }}</span>
+                Question {{ current_index + 1 }} / {{ total }}
             </div>
             <div class="score-display">
-                Score: <span id="current-score">0</span>
+                Score: {{ score }}
             </div>
         </div>
 
         <div id="game-area">
             <div class="image-container">
-                <img id="question-image" src="" alt="Location Image">
+                <img id="question-image" src="{{ url_for('serve_image', filename=question.image_url) }}" alt="Location Image">
             </div>
 
             <div class="question-container">
-                <h2 id="question-text"></h2>
+                <h2 id="question-text">{{ question.question }}</h2>
             </div>
 
-            <div class="options-container" id="options">
-                <button class="option-btn" data-option="A">
+            <form action="/submit_answer" method="POST" class="options-container">
+                <button type="submit" name="answer" value="A" class="option-btn">
                     <span class="option-letter">A</span>
-                    <span class="option-text" id="option-a"></span>
+                    <span class="option-text">{{ question.option_a }}</span>
                 </button>
-                <button class="option-btn" data-option="B">
+                <button type="submit" name="answer" value="B" class="option-btn">
                     <span class="option-letter">B</span>
-                    <span class="option-text" id="option-b"></span>
+                    <span class="option-text">{{ question.option_b }}</span>
                 </button>
-                <button class="option-btn" data-option="C">
+                <button type="submit" name="answer" value="C" class="option-btn">
                     <span class="option-letter">C</span>
-                    <span class="option-text" id="option-c"></span>
+                    <span class="option-text">{{ question.option_c }}</span>
                 </button>
-                <button class="option-btn" data-option="D">
+                <button type="submit" name="answer" value="D" class="option-btn">
                     <span class="option-letter">D</span>
-                    <span class="option-text" id="option-d"></span>
+                    <span class="option-text">{{ question.option_d }}</span>
                 </button>
-            </div>
-
-            <div id="feedback" class="feedback hidden">
-                <p id="feedback-text"></p>
-                <button id="next-btn" class="btn">Next Question</button>
-            </div>
-        </div>
-
-        <div id="loading" class="loading">
-            <p>Loading question...</p>
+            </form>
         </div>
     </div>
-
-    <script>
-        let currentScore = 0;
-
-        // Load the first question when page loads
-        document.addEventListener('DOMContentLoaded', loadQuestion);
-
-        function loadQuestion() {
-            document.getElementById('loading').classList.remove('hidden');
-            document.getElementById('game-area').classList.add('hidden');
-
-            fetch('/get_question')
-                .then(response => response.json())
-                .then(data => {
-                    document.getElementById('loading').classList.add('hidden');
-
-                    if (data.game_over) {
-                        window.location.href = '/game_results';
-                        return;
-                    }
-
-                    if (data.error) {
-                        alert(data.error);
-                        return;
-                    }
-
-                    displayQuestion(data);
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    document.getElementById('loading').classList.add('hidden');
-                });
-        }
-
-        function displayQuestion(data) {
-            document.getElementById('game-area').classList.remove('hidden');
-            document.getElementById('feedback').classList.add('hidden');
-
-            // Update progress
-            document.getElementById('question-number').textContent = data.question_number;
-            document.getElementById('total-questions').textContent = data.total_questions;
-
-            // Display image and question
-            document.getElementById('question-image').src = data.image_url;
-            document.getElementById('question-text').textContent = data.question;
-
-            // Display options
-            document.getElementById('option-a').textContent = data.options.A;
-            document.getElementById('option-b').textContent = data.options.B;
-            document.getElementById('option-c').textContent = data.options.C;
-            document.getElementById('option-d').textContent = data.options.D;
-
-            // Reset option buttons
-            const buttons = document.querySelectorAll('.option-btn');
-            buttons.forEach(btn => {
-                btn.classList.remove('correct', 'incorrect', 'disabled');
-                btn.disabled = false;
-            });
-        }
-
-        // Handle option selection
-        document.querySelectorAll('.option-btn').forEach(button => {
-            button.addEventListener('click', function() {
-                const selectedOption = this.dataset.option;
-                submitAnswer(selectedOption, this);
-            });
-        });
-
-        function submitAnswer(answer, selectedButton) {
-            // Disable all buttons
-            const buttons = document.querySelectorAll('.option-btn');
-            buttons.forEach(btn => {
-                btn.disabled = true;
-                btn.classList.add('disabled');
-            });
-
-            fetch('/submit_answer', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ answer: answer })
-            })
-            .then(response => response.json())
-            .then(data => {
-                // Show feedback
-                const feedbackDiv = document.getElementById('feedback');
-                const feedbackText = document.getElementById('feedback-text');
-
-                if (data.correct) {
-                    selectedButton.classList.add('correct');
-                    feedbackText.textContent = 'Correct! Well done!';
-                    feedbackText.className = 'correct-text';
-                    currentScore = data.score;
-                } else {
-                    selectedButton.classList.add('incorrect');
-                    // Highlight correct answer
-                    buttons.forEach(btn => {
-                        if (btn.dataset.option === data.correct_answer) {
-                            btn.classList.add('correct');
-                        }
-                    });
-                    feedbackText.textContent = `Incorrect! The correct answer was ${data.correct_answer}.`;
-                    feedbackText.className = 'incorrect-text';
-                }
-
-                document.getElementById('current-score').textContent = currentScore;
-                feedbackDiv.classList.remove('hidden');
-
-                if (data.game_over) {
-                    document.getElementById('next-btn').textContent = 'See Results';
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-            });
-        }
-
-        // Next question button
-        document.getElementById('next-btn').addEventListener('click', loadQuestion);
-    </script>
 </body>
 </html>
