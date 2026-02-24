@@ -148,8 +148,12 @@ def guide():
 
 @app.route('/images/<path:filename>')
 def serve_image(filename):
-    return send_from_directory('static', filename)
-
+    # This takes "images/KilburnPhotos/namedImages/pic.jpg" 
+    # and turns it into just "pic.jpg"
+    just_the_file = os.path.basename(filename)
+    
+    # Now Flask looks in static/images/pic.jpg
+    return send_from_directory('static/images', just_the_file)
 if __name__ == '__main__':
     app.run(debug=True)
 
