@@ -119,25 +119,10 @@
     </div>
 
     <script>
-        const basePath = "images/Kilburn Building Photos/Named Images/";
-
-        // Image data from CSV + the extra LoungeOver image found in the folder
-        const images = [
-            { file: "Staircase6_Two_Hard.jpg",       description: "Staircase6",    floor: "Two", difficulty: "Hard"   },
-            { file: "MainElevator_Two_Easy.jpg",      description: "MainElevator",  floor: "Two", difficulty: "Easy"   },
-            { file: "Plant_Two_Hard.jpg",             description: "Plant",         floor: "Two", difficulty: "Hard"   },
-            { file: "EmergExit_Two_Hard.jpg",         description: "EmergExit",     floor: "Two", difficulty: "Hard"   },
-            { file: "StaffRoom_Two_Hard.jpg",         description: "StaffRoom",     floor: "Two", difficulty: "Hard"   },
-            { file: "ChalkBoard_Two_Hard.jpg",        description: "ChalkBoard",    floor: "Two", difficulty: "Hard"   },
-            { file: "Lab2.25_Two_Easy.jpg",           description: "Lab2.25",       floor: "Two", difficulty: "Easy"   },
-            { file: "Class2.19_Two_Easy.jpg",         description: "Class2.19",     floor: "Two", difficulty: "Easy"   },
-            { file: "PrayerRoom_Two_Medium.jpg",      description: "PrayerRoom",    floor: "Two", difficulty: "Medium" },
-            { file: "Museum_One_Easy.jpg",            description: "Museum",        floor: "One", difficulty: "Easy"   },
-            { file: "ITCorridor_One_Easy.jpg",        description: "ITCorridor",    floor: "One", difficulty: "Easy"   },
-            { file: "Theater1.4_One_Medium.jpg",      description: "Theater1.4",    floor: "One", difficulty: "Medium" },
-            { file: "LoungeOver_One_Easy.jpg",        description: "LoungeOver",    floor: "One", difficulty: "Easy"   }
-        ];
-
+        // Images are now loaded from the database via the /api/guide-images endpoint.
+        // The Flask server (app.py) queries the guide_images table and returns JSON.
+        // The database stores the full relative path for each image, so no basePath needed.
+        let images = [];
         let current = 0;
 
         const imgEl     = document.getElementById("carouselImg");
@@ -149,7 +134,7 @@
 
         function show(index) {
             const item = images[index];
-            imgEl.src = basePath + item.file;
+            imgEl.src = item.file;
             imgEl.alt = item.description;
             descEl.textContent = item.description;
             tagsEl.innerHTML =
@@ -174,8 +159,46 @@
             if (e.key === "ArrowRight") nextBtn.click();
         });
 
-        // Start
-        show(0);
+        // Fetch image data from the database and start the carousel.
+        // Uses the PHP endpoint on the uni server, or the Flask endpoint locally.
+        function getApiUrl() {
+            if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+                return "/api/guide-images";           // Flask (local dev)
+            }
+            return "api/guide_images.php";            // PHP  (uni server)
+        }
+
+        async function init() {
+            try {
+                const response = await fetch(getApiUrl());
+                const data = await response.json();
+
+                if (data.error) {
+                    console.error("Server error:", data.error);
+                    descEl.textContent = "Could not load images from database.";
+                    return;
+                }
+
+                // Map the database column names to the keys the carousel expects
+                images = data.map(row => ({
+                    file:        row.filename,
+                    description: row.description,
+                    floor:       row.floor_name,
+                    difficulty:  row.difficulty,
+                }));
+
+                if (images.length > 0) {
+                    show(0);
+                } else {
+                    descEl.textContent = "No images found in the database.";
+                }
+            } catch (err) {
+                console.error("Failed to fetch guide images:", err);
+                descEl.textContent = "Could not connect to server.";
+            }
+        }
+
+        init();
     </script>
 </body>
 </html>
