@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kilburn Klues</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='stylesheet.css') }}">
+</head>
+<body>
+    <header class="top-bar">
+        <h1>Kilburn Klues</h1>
+        <a href="/" class="nav-btn">Home</a>
+    </header>
+
+    <div class="container">
+        <div class="panel left">
+            <h2>Explore the Guide</h2>
+            <p>Take your time to learn and ponder.<br>
+            Enjoy the history and intricacies<br>
+            of the Kilburn Building.</p>
+            <a href="/guide" class="btn">Coming Soon</a>
+        </div>
+
+        <div class="panel right">
+            <h2>Test Your Luck</h2>
+            <p>Do you have what it takes...<br>
+            To take on our quiz?<br>
+            To answer our questions?</p>
+            <a href="/start_game" class="btn">Start Game</a>
+        </div>
+    </div>
+</body>
+</html>
