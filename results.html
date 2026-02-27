@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kilburn Klues - Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='stylesheet.css') }}">
+</head>
+<body>
+    <header class="top-bar">
+        <h1>Kilburn Klues</h1>
+        <a href="/" class="nav-btn">Home</a>
+    </header>
+
+    <div class="container results-container">
+        <h2>Game Over!</h2>
+        
+        <div class="results-card">
+            <h2>Your Results</h2>
+            <div class="score-circle">
+                <span class="score-value">{{ score }}</span>
+                <span class="score-divider">/</span>
+                <span class="score-total">{{ total }}</span>
+            </div>
+            
+            {% set percentage = (score / total * 100) if total > 0 else 0 %}
+            
+            <div class="score-message">
+                {% if percentage == 100 %}
+                    <p class="excellent">Perfect Score! You're a Kilburn Master!</p>
+                {% elif percentage >= 75 %}
+                    <p class="great">Great job! You really know your locations!</p>
+                {% elif percentage >= 50 %}
+                    <p class="good">Not bad! Keep exploring!</p>
+                {% else %}
+                    <p class="try-again">Keep practicing! You'll get better!</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="results-actions">
+            <a href="/start_game" class="btn play-again-btn">Play Again</a>
+            <a href="/" class="btn home-btn">Back to Home</a>
+        </div>
+    </div>
+</body>
+</html>
