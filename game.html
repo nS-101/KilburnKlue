@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kilburn Klues - Game</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='stylesheet.css') }}">
+</head>
+<body>
+    <header class="top-bar">
+        <h1>Kilburn Klues</h1>
+        <a href="/" class="nav-btn">Home</a>
+    </header>
+
+    <div class="container game-container">
+        <div class="game-header">
+            <div class="progress">
+                Question {{ current_index + 1 }} / {{ total }}
+            </div>
+            <div class="score-display">
+                Score: {{ score }}
+            </div>
+        </div>
+
+        <div id="game-area">
+            <div class="image-container">
+                <img id="question-image" src="{{ url_for('serve_image', filename=question.image_url) }}" alt="Location Image">
+            </div>
+
+            <div class="question-container">
+                <h2 id="question-text">{{ question.question }}</h2>
+            </div>
+
+            <form action="/submit_answer" method="POST" class="options-container">
+                <button type="submit" name="answer" value="A" class="option-btn">
+                    <span class="option-letter">A</span>
+                    <span class="option-text">{{ question.option_a }}</span>
+                </button>
+                <button type="submit" name="answer" value="B" class="option-btn">
+                    <span class="option-letter">B</span>
+                    <span class="option-text">{{ question.option_b }}</span>
+                </button>
+                <button type="submit" name="answer" value="C" class="option-btn">
+                    <span class="option-letter">C</span>
+                    <span class="option-text">{{ question.option_c }}</span>
+                </button>
+                <button type="submit" name="answer" value="D" class="option-btn">
+                    <span class="option-letter">D</span>
+                    <span class="option-text">{{ question.option_d }}</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
