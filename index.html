@@ -1,26 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title> Kilburn Klues </title>
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="stylesheet.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kilburn Klues</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='stylesheet.css') }}">
 </head>
-<h1> Welcome to Kilburn Klues</h1>
-<br>
-
-<p> O hear ye, scholars, gathered round,
-By candle's flicker, truth is found:
-Not in Delphi's fumes nor Plato's pen,
-But Kilburn Clues, the lore of men.</p>
-
-<p>When axioms fail and proofs go lame,
-When tutors sigh and marks feel shame,
-One scroll remains, both terse and rude—
-“All things are known by Kilburn Clues.”</p>
-
-<p>It speaks in hints, in cryptic spite,
-Reveals all falses—but not outright.
-You read, you weep, enlightenment dawns late:
-The answer's clear… after the deadline date.</p>
-
+<body>
+    <header class="top-bar">
+        <h1>Kilburn Klues</h1>
+        <a href="/" class="nav-btn">Home</a>
+    </header>
+    <div class="container">
+        <div class="panel left">
+            <h2>Explore the Guide</h2>
+            <p>Take your time to learn and ponder.<br>
+            Enjoy the history and intricacies<br>
+            of the Kilburn Building.</p>
+            <a href="/guide" class="btn">Coming Soon</a>
+        </div>
+        <div class="panel right">
+            <h2>Test Your Luck</h2>
+            <p>Do you have what it takes...<br>
+            To take on our quiz?<br>
+            To answer our questions?</p>
+            <a href="/start_game" class="btn">Start Game</a>
+        </div>
+    </div>
+</body>
 </html>
