@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kilburn Klues - Guide Home</title>
+    <title>Kilburn Klues - Guide</title>
     <link rel="stylesheet" href="stylesheet.css">
 </head>
 <body>
@@ -12,11 +12,62 @@
         <div class="header-controls">
             <span id="user-name" class="user-name"></span>
             <a href="../index.html" class="nav-btn">Home</a>
-            <button class="nav-btn" onclick="sessionStorage.removeItem('kk_user'); window.location='../index.html';">Sign Out</button>
+            <button class="nav-btn" onclick="sessionStorage.removeItem('kk_user'); window.location='../index.html';">
+                Sign Out
+            </button>
         </div>
     </header>
 
-    <a href="guide_imgs.html" class="nav-btn">Want to see all out images?</a>
-    <a href="guide_history.html" class="nav-btn">Want to learn more about the history of the kilburn building?</a>
+    <main class="guide-home">
+        <section class="guide-hero">
+            <h2 id="guide-heading">Explore the Kilburn Building</h2>
+            <p id="guide-message">
+                Use the guide to browse images, discover locations, and learn more
+                about the history of the Kilburn Building.
+            </p>
+        </section>
+
+        <section class="guide-options">
+            <a href="guide_imgs.html" class="guide-card">
+                <h3>Browse Images</h3>
+                <p>View the image collection and explore different locations around the building.</p>
+            </a>
+
+            <a href="guide_history.html" class="guide-card">
+                <h3>Building History</h3>
+                <p>Learn more about the history, background, and significance of the Kilburn Building.</p>
+            </a>
+        </section>
+
+        <section class="guide-preview">
+            <h2>What you can explore</h2>
+            <div class="preview-grid">
+                <div class="preview-box">
+                    <h3>Images of Key Locations</h3>
+                    <p>Browse photos from different parts of the building and become more familiar with the space.</p>
+                </div>
+
+                <div class="preview-box">
+                    <h3>Historic Information</h3>
+                    <p>Learn about the background of the Kilburn Building and its role within the university.</p>
+                </div>
+
+                <div class="preview-box">
+                    <h3>Navigation Support</h3>
+                    <p>Use the guide to build confidence recognising locations and finding your way around.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const user = sessionStorage.getItem('kk_user');
+
+        if (user) {
+            document.getElementById('user-name').textContent = user;
+            document.getElementById('guide-message').textContent =
+                `Welcome back, ${user}. Use the guide to browse images, discover locations, and learn more about the history of the Kilburn Building.`;
+        }
+    </script>
 </body>
 </html>
