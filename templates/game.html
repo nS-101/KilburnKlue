@@ -4,22 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kilburn Klues - Game</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='stylesheet.css') }}">
+    <link rel="stylesheet" href="static/stylesheet.css">
 </head>
 <body>
     <header class="top-bar">
         <h1>Kilburn Klues</h1>
-        <a href="/" class="nav-btn">Home</a>
+        <a href="index.html" class="nav-btn">Home</a>
     </header>
 
     <div class="container game-container">
         <div class="game-header">
-            <div class="progress">
-                Question <span id="question-number">1</span> / <span id="total-questions">{{ total }}</span>
-            </div>
-            <div class="score-display">
-                Score: <span id="current-score">0</span>
-            </div>
+            <div class="progress" id="progress">Loading…</div>
+            <div class="score-display" id="score-display">Score: 0</div>
         </div>
 
         <div id="game-area">
@@ -31,155 +27,101 @@
                 <h2 id="question-text"></h2>
             </div>
 
-            <div class="options-container" id="options">
-                <button class="option-btn" data-option="A">
+            <div class="options-container" id="options-container">
+                <button class="option-btn" data-answer="A" onclick="submitAnswer('A')">
                     <span class="option-letter">A</span>
                     <span class="option-text" id="option-a"></span>
                 </button>
-                <button class="option-btn" data-option="B">
+                <button class="option-btn" data-answer="B" onclick="submitAnswer('B')">
                     <span class="option-letter">B</span>
                     <span class="option-text" id="option-b"></span>
                 </button>
-                <button class="option-btn" data-option="C">
+                <button class="option-btn" data-answer="C" onclick="submitAnswer('C')">
                     <span class="option-letter">C</span>
                     <span class="option-text" id="option-c"></span>
                 </button>
-                <button class="option-btn" data-option="D">
+                <button class="option-btn" data-answer="D" onclick="submitAnswer('D')">
                     <span class="option-letter">D</span>
                     <span class="option-text" id="option-d"></span>
                 </button>
             </div>
-
-            <div id="feedback" class="feedback hidden">
-                <p id="feedback-text"></p>
-                <button id="next-btn" class="btn">Next Question</button>
-            </div>
-        </div>
-
-        <div id="loading" class="loading">
-            <p>Loading question...</p>
         </div>
     </div>
 
     <script>
-        let currentScore = 0;
-
-        // Load the first question when page loads
-        document.addEventListener('DOMContentLoaded', loadQuestion);
-
-        function loadQuestion() {
-            document.getElementById('loading').classList.remove('hidden');
-            document.getElementById('game-area').classList.add('hidden');
-
-            fetch('/get_question')
-                .then(response => response.json())
-                .then(data => {
-                    document.getElementById('loading').classList.add('hidden');
-
-                    if (data.game_over) {
-                        window.location.href = '/game_results';
-                        return;
-                    }
-
-                    if (data.error) {
-                        alert(data.error);
-                        return;
-                    }
-
-                    displayQuestion(data);
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    document.getElementById('loading').classList.add('hidden');
-                });
+        async function init() {
+            try {
+                const res  = await fetch('api.php?action=start_game');
+                const data = await res.json();
+                if (data.error) {
+                    document.getElementById('question-text').textContent = data.error;
+                    return;
+                }
+                if (data.game_over) {
+                    window.location.href = 'results.html';
+                    return;
+                }
+                displayQuestion(data);
+            } catch (err) {
+                document.getElementById('question-text').textContent = 'Could not connect to server.';
+                console.error(err);
+            }
         }
 
         function displayQuestion(data) {
-            document.getElementById('game-area').classList.remove('hidden');
-            document.getElementById('feedback').classList.add('hidden');
-
-            // Update progress
-            document.getElementById('question-number').textContent = data.question_number;
-            document.getElementById('total-questions').textContent = data.total_questions;
-
-            // Display image and question
-            document.getElementById('question-image').src = data.image_url;
-            document.getElementById('question-text').textContent = data.question;
-
-            // Display options
-            document.getElementById('option-a').textContent = data.options.A;
-            document.getElementById('option-b').textContent = data.options.B;
-            document.getElementById('option-c').textContent = data.options.C;
-            document.getElementById('option-d').textContent = data.options.D;
-
-            // Reset option buttons
-            const buttons = document.querySelectorAll('.option-btn');
-            buttons.forEach(btn => {
-                btn.classList.remove('correct', 'incorrect', 'disabled');
+            const q = data.question;
+            document.getElementById('progress').textContent =
+                'Question ' + (data.current_index + 1) + ' / ' + data.total;
+            document.getElementById('score-display').textContent = 'Score: ' + data.score;
+            document.getElementById('question-image').src = 'static/images/' + q.image_file;
+            document.getElementById('question-text').textContent = q.question;
+            document.getElementById('option-a').textContent = q.option_a;
+            document.getElementById('option-b').textContent = q.option_b;
+            document.getElementById('option-c').textContent = q.option_c;
+            document.getElementById('option-d').textContent = q.option_d;
+            document.querySelectorAll('.option-btn').forEach(function (btn) {
                 btn.disabled = false;
+                btn.classList.remove('correct', 'incorrect', 'disabled');
             });
         }
 
-        // Handle option selection
-        document.querySelectorAll('.option-btn').forEach(button => {
-            button.addEventListener('click', function() {
-                const selectedOption = this.dataset.option;
-                submitAnswer(selectedOption, this);
-            });
-        });
-
-        function submitAnswer(answer, selectedButton) {
-            // Disable all buttons
-            const buttons = document.querySelectorAll('.option-btn');
-            buttons.forEach(btn => {
+        async function submitAnswer(answer) {
+            document.querySelectorAll('.option-btn').forEach(function (btn) {
                 btn.disabled = true;
                 btn.classList.add('disabled');
             });
-
-            fetch('/submit_answer', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ answer: answer })
-            })
-            .then(response => response.json())
-            .then(data => {
-                // Show feedback
-                const feedbackDiv = document.getElementById('feedback');
-                const feedbackText = document.getElementById('feedback-text');
-
-                if (data.correct) {
-                    selectedButton.classList.add('correct');
-                    feedbackText.textContent = 'Correct! Well done!';
-                    feedbackText.className = 'correct-text';
-                    currentScore = data.score;
-                } else {
-                    selectedButton.classList.add('incorrect');
-                    // Highlight correct answer
-                    buttons.forEach(btn => {
-                        if (btn.dataset.option === data.correct_answer) {
-                            btn.classList.add('correct');
+            try {
+                const res  = await fetch('api.php?action=submit_answer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ answer: answer })
+                });
+                const data = await res.json();
+                document.querySelectorAll('.option-btn').forEach(function (btn) {
+                    var btnAnswer = btn.getAttribute('data-answer');
+                    if (btnAnswer === data.correct_answer) btn.classList.add('correct');
+                    if (btnAnswer === answer && !data.correct) btn.classList.add('incorrect');
+                });
+                document.getElementById('score-display').textContent = 'Score: ' + data.score;
+                setTimeout(async function () {
+                    if (data.game_over) {
+                        window.location.href = 'results.html';
+                    } else {
+                        var nextRes  = await fetch('api.php?action=get_question');
+                        var nextData = await nextRes.json();
+                        if (nextData.game_over) {
+                            window.location.href = 'results.html';
+                        } else {
+                            displayQuestion(nextData);
                         }
-                    });
-                    feedbackText.textContent = `Incorrect! The correct answer was ${data.correct_answer}.`;
-                    feedbackText.className = 'incorrect-text';
-                }
-
-                document.getElementById('current-score').textContent = currentScore;
-                feedbackDiv.classList.remove('hidden');
-
-                if (data.game_over) {
-                    document.getElementById('next-btn').textContent = 'See Results';
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-            });
+                    }
+                }, 1200);
+            } catch (err) {
+                console.error('Error submitting answer:', err);
+            }
         }
 
-        // Next question button
-        document.getElementById('next-btn').addEventListener('click', loadQuestion);
+        init();
     </script>
 </body>
 </html>

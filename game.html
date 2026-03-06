@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kilburn Klues - Game</title>
+    <link rel="stylesheet" href="static/stylesheet.css">
+</head>
+<body>
+    <header class="top-bar">
+        <h1>Kilburn Klues</h1>
+        <div class="header-controls">
+            <span id="user-name" class="user-name"></span>
+            <a href="index.html" class="nav-btn">Home</a>
+            <button class="nav-btn" onclick="sessionStorage.removeItem('kk_user'); window.location='index.html';">Sign Out</button>
+        </div>
+    </header>
+
+    <div class="container game-container">
+        <div class="game-header">
+            <div class="progress" id="progress">Loading…</div>
+            <div class="score-display" id="score-display">Score: 0</div>
+        </div>
+
+        <div id="game-area">
+            <div class="image-container">
+                <img id="question-image" src="" alt="Location Image">
+            </div>
+
+            <div class="question-container">
+                <h2 id="question-text"></h2>
+            </div>
+
+            <div class="options-container" id="options-container">
+                <button class="option-btn" data-answer="A" onclick="submitAnswer('A')">
+                    <span class="option-letter">A</span>
+                    <span class="option-text" id="option-a"></span>
+                </button>
+                <button class="option-btn" data-answer="B" onclick="submitAnswer('B')">
+                    <span class="option-letter">B</span>
+                    <span class="option-text" id="option-b"></span>
+                </button>
+                <button class="option-btn" data-answer="C" onclick="submitAnswer('C')">
+                    <span class="option-letter">C</span>
+                    <span class="option-text" id="option-c"></span>
+                </button>
+                <button class="option-btn" data-answer="D" onclick="submitAnswer('D')">
+                    <span class="option-letter">D</span>
+                    <span class="option-text" id="option-d"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ── Initialise a new game via the PHP API ────────────────────────── */
+        async function init() {
+            try {
+                const res  = await fetch('api.php?action=start_game');
+                const data = await res.json();
+
+                if (data.error) {
+                    document.getElementById('question-text').textContent = data.error;
+                    return;
+                }
+                if (data.game_over) {
+                    window.location.href = 'results.html';
+                    return;
+                }
+                displayQuestion(data);
+            } catch (err) {
+                document.getElementById('question-text').textContent = 'Could not connect to server.';
+                console.error(err);
+            }
+        }
+
+        /* ── Render the current question on the page ──────────────────────── */
+        function displayQuestion(data) {
+            const q = data.question;
+            document.getElementById('progress').textContent =
+                'Question ' + (data.current_index + 1) + ' / ' + data.total;
+            document.getElementById('score-display').textContent = 'Score: ' + data.score;
+            document.getElementById('question-image').src = 'static/images/' + q.image_file;
+            document.getElementById('question-text').textContent = q.question;
+            document.getElementById('option-a').textContent = q.option_a;
+            document.getElementById('option-b').textContent = q.option_b;
+            document.getElementById('option-c').textContent = q.option_c;
+            document.getElementById('option-d').textContent = q.option_d;
+
+            // Re-enable buttons & clear feedback colours
+            document.querySelectorAll('.option-btn').forEach(function (btn) {
+                btn.disabled = false;
+                btn.classList.remove('correct', 'incorrect', 'disabled');
+            });
+        }
+
+        /* ── Submit the chosen answer to the PHP API ──────────────────────── */
+        async function submitAnswer(answer) {
+            // Lock buttons immediately
+            document.querySelectorAll('.option-btn').forEach(function (btn) {
+                btn.disabled = true;
+                btn.classList.add('disabled');
+            });
+
+            try {
+                const res  = await fetch('api.php?action=submit_answer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ answer: answer })
+                });
+                const data = await res.json();
+
+                // Highlight correct / incorrect
+                document.querySelectorAll('.option-btn').forEach(function (btn) {
+                    var btnAnswer = btn.getAttribute('data-answer');
+                    if (btnAnswer === data.correct_answer) {
+                        btn.classList.add('correct');
+                    }
+                    if (btnAnswer === answer && !data.correct) {
+                        btn.classList.add('incorrect');
+                    }
+                });
+
+                document.getElementById('score-display').textContent = 'Score: ' + data.score;
+
+                // After a short pause, advance to next question or results
+                setTimeout(async function () {
+                    if (data.game_over) {
+                        window.location.href = 'results.html';
+                    } else {
+                        var nextRes  = await fetch('api.php?action=get_question');
+                        var nextData = await nextRes.json();
+                        if (nextData.game_over) {
+                            window.location.href = 'results.html';
+                        } else {
+                            displayQuestion(nextData);
+                        }
+                    }
+                }, 1200);
+
+            } catch (err) {
+                console.error('Error submitting answer:', err);
+            }
+        }
+
+        var kkUser = sessionStorage.getItem('kk_user');
+        if (kkUser) {
+            var u = JSON.parse(kkUser);
+            document.getElementById('user-name').textContent = u.name;
+        }
+
+        init();
+    </script>
+</body>
+</html>
