@@ -2,7 +2,7 @@
 
 A location guessing game built with Flask where players identify locations from images.
 
-**Live Demo:** https://web.cs.manchester.ac.uk/z79733my/kilburnklues/index.html
+**Live Demo:**  https://web.cs.manchester.ac.uk/z79733my/
 
 ## Setup
 
