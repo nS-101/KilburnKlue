@@ -4,12 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kilburn Klues - Results</title>
-    <link rel="stylesheet" href="static/stylesheet.css">
+    <link rel="stylesheet" href="stylesheet.css">
 </head>
 <body>
     <header class="top-bar">
         <h1>Kilburn Klues</h1>
-        <a href="index.html" class="nav-btn">Home</a>
+        <div class="header-controls">
+            <span id="user-name" class="user-name"></span>
+            <a href="../index.html" class="nav-btn">Home</a>
+            <button class="nav-btn" onclick="sessionStorage.removeItem('kk_user'); window.location='index.html';">Sign Out</button>
+        </div>
     </header>
 
     <div class="container results-container">
@@ -37,12 +41,16 @@
             try {
                 var res  = await fetch('api.php?action=get_results');
                 var data = await res.json();
+
                 var score = data.score || 0;
                 var total = data.total || 0;
+
                 document.getElementById('score-value').textContent = score;
                 document.getElementById('score-total').textContent = total;
+
                 var pct   = total > 0 ? (score / total * 100) : 0;
                 var msgEl = document.getElementById('score-message');
+
                 if (pct === 100) {
                     msgEl.innerHTML = '<p class="excellent">Perfect Score! You\'re a Kilburn Master!</p>';
                 } else if (pct >= 75) {
@@ -56,6 +64,13 @@
                 console.error('Failed to load results:', err);
             }
         }
+
+        var kkUser = sessionStorage.getItem('kk_user');
+        if (kkUser) {
+            var u = JSON.parse(kkUser);
+            document.getElementById('user-name').textContent = u.name;
+        }
+
         loadResults();
     </script>
 </body>
