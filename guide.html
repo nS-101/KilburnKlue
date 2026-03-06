@@ -1,57 +1,10 @@
-<!-- <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kilburn Klues</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='stylesheet.css') }}">
-</head>
-<body>
-    <header class="top-bar">
-        <h1>Kilburn Klues - Guide</h1>
-        <a href="{{ url_for('index') }}" class="login-btn">Home</a>
-    </header>
-
-    <label for="tag-filter">Filter by Category:</label>
-    <select id="tag-filter" onchange="location = this.value;">
-        <option value="{{ url_for('guide') }}">All Images</option>
-        {% for t in tags %}
-            <option value="{{ url_for('guide', tag=t.name) }}" 
-                    {% if request.args.get('tag') == t.name %}selected{% endif %}>
-                {{ t.name }}
-            </option>
-        {% endfor %}
-    </select>
-
-    <div class="grid">
-        {% for question in questions %}
-            <div class="item">
-                <a href="#img-{{ question.id }}">
-                    <img src="{{ url_for('serve_image', filename=question.image_url) }}" alt="Quiz Image">
-                </a>
-            </div>
-
-            <div id="img-{{ question.id }}" class="lightbox-overlay">
-                <a href="#" class="close-area"></a> 
-                
-                <div class="lightbox-content">
-                    <img src="{{ url_for('serve_image', filename=question.image_url) }}" alt="Full Size">
-                    <a href="#" class="close-button">&times;</a>
-                </div>
-            </div>
-        {% endfor %}
-    </div>
-
-</body>
-</html>
--->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kilburn Klues - Guide</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='stylesheet.css') }}">
+    <link rel="stylesheet" href="static/stylesheet.css">
 </head>
 <body>
     <header class="top-bar">
@@ -59,49 +12,21 @@
         <div class="header-controls">
             <button onclick="switchView('grid')" class="view-btn">Grid View</button>
             <button onclick="switchView('carousel')" class="view-btn">Carousel View</button>
-            <a href="{{ url_for('index') }}" class="login-btn">Home</a>
+            <a href="index.html" class="login-btn">Home</a>
         </div>
     </header>
 
     <div class="filter-bar" style="text-align: center; padding: 20px;">
-        <label for="tag-filter">Filter by Category(Floor/Difficulty):</label>
-        <select id="tag-filter" onchange="location = this.value;">
-            <option value="{{ url_for('guide') }}">All Images</option>
-            {% for t in tags %}
-                <option value="{{ url_for('guide', tag=t.name) }}" 
-                        {% if request.args.get('tag') == t.name %}selected{% endif %}>
-                    {{ t.name }}
-                </option>
-            {% endfor %}
+        <label for="tag-filter">Filter by Category (Floor/Difficulty):</label>
+        <select id="tag-filter" onchange="filterByTag(this.value)">
+            <option value="">All Images</option>
+            <!-- Tags populated by JavaScript from api.php -->
         </select>
     </div>
 
     <div id="gridView">
-        <div class="grid">
-            {% for question in questions %}
-                <div class="item">
-                    <a href="#img-{{ question.id }}">
-                        <img src="{{ url_for('serve_image', filename=question.image_url) }}" alt="Quiz Image">
-                    </a>
-                    
-                    {% set fname = question.image_url.split('/')[-1] %}
-                    <div class="carousel-caption">
-                        <div class="description">{{ fname.split('_')[0] }}</div>
-                        <div class="carousel-tags">
-                            <span class="carousel-tag tag-floor">Floor {{ fname.split('_')[1] }}</span>
-                            <span class="carousel-tag tag-difficulty">{{ fname.split('_')[2].replace('.jpg','') }}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="img-{{ question.id }}" class="lightbox-overlay">
-                    <a href="#" class="close-area"></a> 
-                    <div class="lightbox-content">
-                        <img src="{{ url_for('serve_image', filename=question.image_url) }}">
-                        <a href="#" class="close-button">&times;</a>
-                    </div>
-                </div>
-            {% endfor %}
+        <div class="grid" id="grid-container">
+            <!-- Grid items populated by JavaScript from api.php -->
         </div>
     </div>
 
@@ -121,58 +46,159 @@
     </div>
 
     <script>
-        // Data Bridge: Flask -> JavaScript
-        const images = [
-            {% for q in questions %}
-            {
-                url: "{{ url_for('serve_image', filename=q.image_url) }}",
-                desc: "{{ q.image_url.split('/')[-1].split('_')[0] }}",
-                floor: "{{ q.image_url.split('/')[-1].split('_')[1] }}",
-                diff: "{{ q.image_url.split('/')[-1].split('_')[2].replace('.jpg','') }}"
-            }{% if not loop.last %},{% endif %}
-            {% endfor %}
-        ];
+        let images = [];
+        let currentCarousel = 0;
+        let currentTag = '';
 
-        let current = 0;
-        const imgEl = document.getElementById("carouselImg");
-        const descEl = document.getElementById("captionDesc");
-        const tagsEl = document.getElementById("captionTags");
-        const counterEl = document.getElementById("counter");
+        /* Read ?tag= from the URL if present */
+        var urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('tag')) {
+            currentTag = urlParams.get('tag');
+        }
 
-        function show(index) {
+        /* ── Load filter tags from the PHP API ────────────────────────────── */
+        async function loadTags() {
+            try {
+                var res  = await fetch('api.php?action=guide_tags');
+                var tags = await res.json();
+                if (!Array.isArray(tags)) {
+                    console.error('Server error:', tags.error || 'unexpected response');
+                    return;
+                }
+                var sel  = document.getElementById('tag-filter');
+                tags.forEach(function (t) {
+                    var opt = document.createElement('option');
+                    opt.value       = t.name;
+                    opt.textContent = t.name;
+                    if (t.name === currentTag) opt.selected = true;
+                    sel.appendChild(opt);
+                });
+            } catch (err) {
+                console.error('Failed to load tags:', err);
+            }
+        }
+
+        /* ── Load images from the PHP API (with optional tag filter) ──────── */
+        async function loadImages(tag) {
+            try {
+                var url = 'api.php?action=guide_images';
+                if (tag) url += '&tag=' + encodeURIComponent(tag);
+
+                var res  = await fetch(url);
+                var data = await res.json();
+
+                if (!Array.isArray(data)) {
+                    console.error('Server error:', data.error || 'unexpected response');
+                    document.getElementById('grid-container').innerHTML =
+                        '<p style="color:#b0b0b0;text-align:center;padding:2rem;">Could not load images from database.</p>';
+                    return;
+                }
+
+                images = data.map(function (row) {
+                    var filename = row.image_file || row.image_url.split('/').pop();
+                    var parts    = filename.replace(/\.[^.]+$/, '').split('_');
+                    return {
+                        id:    row.id,
+                        url:   'static/images/' + filename,
+                        desc:  parts[0] || '',
+                        floor: parts[1] || '',
+                        diff:  parts[2] || ''
+                    };
+                });
+
+                renderGrid();
+                currentCarousel = 0;
+                showCarousel(0);
+            } catch (err) {
+                console.error('Failed to load images:', err);
+            }
+        }
+
+        /* ── Build the grid view dynamically ──────────────────────────────── */
+        function renderGrid() {
+            var container = document.getElementById('grid-container');
+            container.innerHTML = '';
+
+            images.forEach(function (img, i) {
+                /* Card */
+                var item = document.createElement('div');
+                item.className = 'item';
+                item.innerHTML =
+                    '<a href="#img-' + i + '">' +
+                        '<img src="' + img.url + '" alt="Quiz Image">' +
+                    '</a>' +
+                    '<div class="carousel-caption">' +
+                        '<div class="description">' + img.desc + '</div>' +
+                        '<div class="carousel-tags">' +
+                            '<span class="carousel-tag tag-floor">Floor ' + img.floor + '</span>' +
+                            '<span class="carousel-tag tag-difficulty">' + img.diff + '</span>' +
+                        '</div>' +
+                    '</div>';
+                container.appendChild(item);
+
+                /* Lightbox overlay */
+                var overlay       = document.createElement('div');
+                overlay.id        = 'img-' + i;
+                overlay.className = 'lightbox-overlay';
+                overlay.innerHTML =
+                    '<a href="#" class="close-area"></a>' +
+                    '<div class="lightbox-content">' +
+                        '<img src="' + img.url + '">' +
+                        '<a href="#" class="close-button">&times;</a>' +
+                    '</div>';
+                container.appendChild(overlay);
+            });
+        }
+
+        /* ── Carousel helpers ─────────────────────────────────────────────── */
+        function showCarousel(index) {
             if (images.length === 0) return;
-            const item = images[index];
-            imgEl.src = item.url;
-            descEl.textContent = item.desc;
-            tagsEl.innerHTML = `
-                <span class="carousel-tag tag-floor">Floor ${item.floor}</span>
-                <span class="carousel-tag tag-difficulty">${item.diff}</span>
-            `;
-            counterEl.textContent = `${index + 1} / ${images.length}`;
+            var item = images[index];
+            document.getElementById('carouselImg').src    = item.url;
+            document.getElementById('captionDesc').textContent = item.desc;
+            document.getElementById('captionTags').innerHTML   =
+                '<span class="carousel-tag tag-floor">Floor ' + item.floor + '</span>' +
+                '<span class="carousel-tag tag-difficulty">' + item.diff + '</span>';
+            document.getElementById('counter').textContent =
+                (index + 1) + ' / ' + images.length;
         }
 
         function switchView(view) {
             if (view === 'grid') {
-                document.getElementById('gridView').style.display = 'block';
+                document.getElementById('gridView').style.display    = 'block';
                 document.getElementById('carouselView').style.display = 'none';
             } else {
-                document.getElementById('gridView').style.display = 'none';
+                document.getElementById('gridView').style.display    = 'none';
                 document.getElementById('carouselView').style.display = 'block';
-                show(current);
+                showCarousel(currentCarousel);
             }
         }
 
-        document.getElementById("prevBtn").onclick = () => {
-            current = (current - 1 + images.length) % images.length;
-            show(current);
-        };
-        document.getElementById("nextBtn").onclick = () => {
-            current = (current + 1) % images.length;
-            show(current);
+        function filterByTag(tag) {
+            currentTag = tag;
+            var url = tag ? 'guide.html?tag=' + encodeURIComponent(tag) : 'guide.html';
+            window.history.pushState({}, '', url);
+            loadImages(tag);
         }
 
-        // Initialize Carousel on load (even if hidden)
-        show(0);
+        document.getElementById('prevBtn').onclick = function () {
+            currentCarousel = (currentCarousel - 1 + images.length) % images.length;
+            showCarousel(currentCarousel);
+        };
+        document.getElementById('nextBtn').onclick = function () {
+            currentCarousel = (currentCarousel + 1) % images.length;
+            showCarousel(currentCarousel);
+        };
+
+        /* Keyboard navigation */
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowLeft')  document.getElementById('prevBtn').click();
+            if (e.key === 'ArrowRight') document.getElementById('nextBtn').click();
+        });
+
+        /* ── Initialise ───────────────────────────────────────────────────── */
+        loadTags();
+        loadImages(currentTag);
     </script>
 </body>
 </html>
