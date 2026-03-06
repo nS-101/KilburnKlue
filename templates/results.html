@@ -12,7 +12,7 @@
         <div class="header-controls">
             <span id="user-name" class="user-name"></span>
             <a href="../index.html" class="nav-btn">Home</a>
-            <button class="nav-btn" onclick="sessionStorage.removeItem('kk_user'); window.location='index.html';">Sign Out</button>
+            <button class="nav-btn" onclick="sessionStorage.removeItem('kk_user'); window.location='../index.html';">Sign Out</button>
         </div>
     </header>
 
@@ -32,14 +32,14 @@
 
         <div class="results-actions">
             <a href="game.html" class="btn play-again-btn">Play Again</a>
-            <a href="index.html" class="btn home-btn">Back to Home</a>
+            <a href="../index.html" class="btn home-btn">Back to Home</a>
         </div>
     </div>
 
     <script>
         async function loadResults() {
             try {
-                var res  = await fetch('api.php?action=get_results');
+                var res  = await fetch('../api.php?action=get_results');
                 var data = await res.json();
 
                 var score = data.score || 0;
