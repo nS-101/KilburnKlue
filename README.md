@@ -1,6 +1,6 @@
 # Kilburn Klues
 
-A location-based guessing game built with Flask where players identify locations from images.
+A location guessing game built with Flask where players identify locations from images.
 
 **Live Demo:** https://web.cs.manchester.ac.uk/z79733my/kilburnklues/
 
@@ -34,7 +34,7 @@ DB_CONFIG = {
 
 4. Run the application:
 ```bash
-python app.py or python3 app.py
+python app.py
 ```
 
 5. Open http://localhost:5000 in your browser

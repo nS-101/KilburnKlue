@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kilburn Klues - Results</title>
+    <link rel="stylesheet" href="static/stylesheet.css">
+</head>
+<body>
+    <header class="top-bar">
+        <h1>Kilburn Klues</h1>
+        <div class="header-controls">
+            <span id="user-name" class="user-name"></span>
+            <a href="index.html" class="nav-btn">Home</a>
+            <button class="nav-btn" onclick="sessionStorage.removeItem('kk_user'); window.location='index.html';">Sign Out</button>
+        </div>
+    </header>
+
+    <div class="container results-container">
+        <h2>Game Over!</h2>
+        
+        <div class="results-card">
+            <h2>Your Results</h2>
+            <div class="score-circle">
+                <span class="score-value" id="score-value">…</span>
+                <span class="score-divider">/</span>
+                <span class="score-total" id="score-total">…</span>
+            </div>
+            
+            <div class="score-message" id="score-message"></div>
+        </div>
+
+        <div class="results-actions">
+            <a href="game.html" class="btn play-again-btn">Play Again</a>
+            <a href="index.html" class="btn home-btn">Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        async function loadResults() {
+            try {
+                var res  = await fetch('api.php?action=get_results');
+                var data = await res.json();
+
+                var score = data.score || 0;
+                var total = data.total || 0;
+
+                document.getElementById('score-value').textContent = score;
+                document.getElementById('score-total').textContent = total;
+
+                var pct   = total > 0 ? (score / total * 100) : 0;
+                var msgEl = document.getElementById('score-message');
+
+                if (pct === 100) {
+                    msgEl.innerHTML = '<p class="excellent">Perfect Score! You\'re a Kilburn Master!</p>';
+                } else if (pct >= 75) {
+                    msgEl.innerHTML = '<p class="great">Great job! You really know your locations!</p>';
+                } else if (pct >= 50) {
+                    msgEl.innerHTML = '<p class="good">Not bad! Keep exploring!</p>';
+                } else {
+                    msgEl.innerHTML = '<p class="try-again">Keep practicing! You\'ll get better!</p>';
+                }
+            } catch (err) {
+                console.error('Failed to load results:', err);
+            }
+        }
+
+        var kkUser = sessionStorage.getItem('kk_user');
+        if (kkUser) {
+            var u = JSON.parse(kkUser);
+            document.getElementById('user-name').textContent = u.name;
+        }
+
+        loadResults();
+    </script>
+</body>
+</html>

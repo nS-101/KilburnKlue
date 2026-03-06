@@ -1,155 +1,261 @@
-from flask import Flask, render_template, request, jsonify, session, send_from_directory
-import mysql.connector
-import random
-import os
+"""
+Local development server for Kilburn Klues.
 
-app = Flask(__name__)
+Serves the plain HTML/CSS/image files AND provides the same API endpoints
+that api.php handles on the university web server, so the exact same front-end
+code works in both environments.
+
+    python app.py          → http://localhost:5000
+
+On the uni server (web.cs.manchester.ac.uk) api.php does this job natively.
+"""
+
+import os
+import random
+import mysql.connector
+from flask import Flask, jsonify, request, session, send_from_directory
+
+app = Flask(__name__, static_folder='static')
 app.secret_key = os.urandom(24)
 
-# Database configuration
+# Root of the project (where index.html etc. live)
+PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# ── Database Configuration ────────────────────────────────────────────────────
+
 DB_CONFIG = {
     'host': 'dbhost.cs.man.ac.uk',
     'user': 'h43643ar',
-    'password': 'WpPz0K7ypAN254xVrWXfTcrSXf9r0ZzNHVgb1aznLAk',  # Should think of a better way to input MySQL password. (maybe a .env)
-    'database': '2025_comp10120_x16'
+    'password': 'WpPz0K7ypAN254xVrWXfTcrSXf9r0ZzNHVgb1aznLAk',
+    'database': '2025_comp10120_x16',
+    'connection_timeout': 5
 }
 
-def get_db_connection():
-    """Create and return a database connection."""
+def get_db():
     return mysql.connector.connect(**DB_CONFIG)
 
-def get_all_questions():
-    """Fetch all questions from the database."""
-    conn = get_db_connection()
+
+# ── API endpoint (mirrors api.php) ───────────────────────────────────────────
+# The front-end fetches "api.php?action=..." — Flask intercepts that URL
+# and runs the equivalent Python/MySQL logic.
+
+@app.route('/api.php')
+def api_endpoint():
+    action = request.args.get('action', '')
+
+    try:
+        if action == 'guide_images':
+            return api_guide_images()
+        elif action == 'guide_tags':
+            return api_guide_tags()
+        elif action == 'start_game':
+            return api_start_game()
+        elif action == 'get_question':
+            return api_get_question()
+        elif action == 'submit_answer':
+            return api_submit_answer()
+        elif action == 'get_results':
+            return api_get_results()
+        elif action == 'sync_tags':
+            return api_sync_tags()
+        else:
+            return jsonify({'error': f'Unknown action: {action}'})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+# Also accept POST to the same URL (for submit_answer)
+@app.route('/api.php', methods=['POST'])
+def api_endpoint_post():
+    return api_endpoint()
+
+
+# ── Guide API ─────────────────────────────────────────────────────────────────
+
+def api_guide_images():
+    tag = request.args.get('tag', '').strip()
+    conn = get_db()
     cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM quiz_questions")
-    questions = cursor.fetchall()
+
+    if tag:
+        cursor.execute("""
+            SELECT q.* FROM quiz_questions q
+            JOIN question_labels ql ON q.id = ql.question_id
+            JOIN labels l ON l.id = ql.label_id
+            WHERE l.name = %s
+        """, (tag,))
+    else:
+        cursor.execute("SELECT * FROM quiz_questions")
+
+    rows = cursor.fetchall()
+    for row in rows:
+        row['image_file'] = os.path.basename(row.get('image_url', ''))
     cursor.close()
     conn.close()
-    return questions
+    return jsonify(rows)
 
-def get_question_by_id(question_id):
-    """Fetch a specific question by ID."""
-    conn = get_db_connection()
+def api_guide_tags():
+    conn = get_db()
     cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM quiz_questions WHERE id = %s", (question_id,))
-    question = cursor.fetchone()
+    cursor.execute("SELECT name FROM labels ORDER BY name")
+    tags = cursor.fetchall()
     cursor.close()
     conn.close()
-    return question
+    return jsonify(tags)
 
-@app.route('/')
-def home():
-    """Render the home page."""
-    return render_template('index.html')
 
-@app.route('/start_game')
-def start_game():
-    """Start a new game session."""
-    questions = get_all_questions()
-    if not questions:
-        return jsonify({'error': 'No questions available'}), 404
-    
-    # Shuffle questions for randomness
-    random.shuffle(questions)
-    
-    # Store game state in session
-    session['question_ids'] = [q['id'] for q in questions]
+# ── Game API ──────────────────────────────────────────────────────────────────
+
+def api_start_game():
+    conn = get_db()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT id FROM quiz_questions")
+    ids = [row['id'] for row in cursor.fetchall()]
+    cursor.close()
+    conn.close()
+
+    if not ids:
+        return jsonify({'error': 'No questions found in the database'})
+
+    random.shuffle(ids)
+    session['question_ids'] = ids
     session['current_index'] = 0
     session['score'] = 0
-    session['total_questions'] = len(questions)
-    
-    return render_template('game.html', total=len(questions))
 
-@app.route('/get_question')
-def get_question():
-    """Get the current question for the game."""
+    return _send_current_question()
+
+def api_get_question():
     if 'question_ids' not in session:
-        return jsonify({'error': 'No active game'}), 400
-    
-    current_index = session.get('current_index', 0)
-    question_ids = session.get('question_ids', [])
-    
-    if current_index >= len(question_ids):
-        return jsonify({'game_over': True, 'score': session.get('score', 0)})
-    
-    question = get_question_by_id(question_ids[current_index])
-    if not question:
-        return jsonify({'error': 'Question not found'}), 404
-    
-    # Return question without the correct answer
+        return jsonify({'error': 'No game in progress', 'redirect': True})
+    return _send_current_question()
+
+def _send_current_question():
+    idx = session.get('current_index', 0)
+    ids = session.get('question_ids', [])
+    total = len(ids)
+
+    if idx >= total:
+        return jsonify({
+            'game_over': True,
+            'score': session.get('score', 0),
+            'total': total
+        })
+
+    conn = get_db()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM quiz_questions WHERE id = %s", (ids[idx],))
+    q = cursor.fetchone()
+    cursor.close()
+    conn.close()
+
+    if q:
+        q['image_file'] = os.path.basename(q.get('image_url', ''))
+
     return jsonify({
-        'question_number': current_index + 1,
-        'total_questions': session.get('total_questions', 0),
-        'id': question['id'],
-        'image_url': question['image_url'],
-        'question': question['question'],
-        'options': {
-            'A': question['option_a'],
-            'B': question['option_b'],
-            'C': question['option_c'],
-            'D': question['option_d']
-        }
+        'question': q,
+        'current_index': idx,
+        'total': total,
+        'score': session.get('score', 0)
     })
 
-@app.route('/submit_answer', methods=['POST'])
-def submit_answer():
-    """Submit an answer and check if it's correct."""
+def api_submit_answer():
     if 'question_ids' not in session:
-        return jsonify({'error': 'No active game'}), 400
-    
-    data = request.get_json()
-    user_answer = data.get('answer', '').upper()
-    
-    current_index = session.get('current_index', 0)
-    question_ids = session.get('question_ids', [])
-    
-    if current_index >= len(question_ids):
-        return jsonify({'error': 'Game already finished'}), 400
-    
-    question = get_question_by_id(question_ids[current_index])
-    correct_answer = question['correct_answer'].upper()
-    
-    is_correct = user_answer == correct_answer
+        return jsonify({'error': 'No game in progress'})
+
+    # Accept answer from JSON body, form data, or query string
+    data = request.get_json(silent=True)
+    if data and 'answer' in data:
+        answer = data['answer']
+    elif request.form.get('answer'):
+        answer = request.form['answer']
+    else:
+        answer = request.args.get('answer', '')
+
+    idx = session['current_index']
+    ids = session['question_ids']
+    qid = ids[idx]
+
+    conn = get_db()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT correct_answer FROM quiz_questions WHERE id = %s", (qid,))
+    row = cursor.fetchone()
+    cursor.close()
+    conn.close()
+
+    is_correct = (answer == row['correct_answer'])
     if is_correct:
         session['score'] = session.get('score', 0) + 1
-    
-    # Move to next question
-    session['current_index'] = current_index + 1
-    
-    # Check if game is over
-    game_over = session['current_index'] >= len(question_ids)
-    
+    session['current_index'] = idx + 1
+
+    game_over = (session['current_index'] >= len(ids))
+
     return jsonify({
         'correct': is_correct,
-        'correct_answer': correct_answer,
-        'score': session.get('score', 0),
+        'correct_answer': row['correct_answer'],
         'game_over': game_over,
-        'total_questions': session.get('total_questions', 0)
+        'score': session['score'],
+        'current_index': session['current_index'],
+        'total': len(ids)
     })
 
-@app.route('/game_results')
-def game_results():
-    """Show final game results."""
+def api_get_results():
     score = session.get('score', 0)
-    total = session.get('total_questions', 0)
-    
-    # Clear game session
+    total = len(session.get('question_ids', []))
+    # Clear game state
     session.pop('question_ids', None)
     session.pop('current_index', None)
     session.pop('score', None)
-    session.pop('total_questions', None)
-    
-    return render_template('results.html', score=score, total=total)
+    return jsonify({'score': score, 'total': total})
 
-@app.route('/images/<path:filename>')
-def serve_image(filename):
-    """Serve images from the images folder."""
-    return send_from_directory('images', filename)
+def api_sync_tags():
+    conn = get_db()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT id, image_url FROM quiz_questions")
+    rows = cursor.fetchall()
+    count = 0
 
-@app.route("/guide")
-def guide():
-    return render_template('guide.html')
-    
+    for row in rows:
+        if not row['image_url']:
+            continue
+        filename = os.path.basename(row['image_url'])
+        clean = os.path.splitext(filename)[0]
+        parts = clean.split('_')[1:]  # skip name part
+
+        for tag in parts:
+            tag = tag.strip().capitalize()
+            if not tag:
+                continue
+            cursor.execute("INSERT IGNORE INTO labels (name) VALUES (%s)", (tag,))
+            cursor.execute("SELECT id FROM labels WHERE name = %s", (tag,))
+            label_id = cursor.fetchone()['id']
+            cursor.execute(
+                "INSERT IGNORE INTO question_labels (question_id, label_id) VALUES (%s, %s)",
+                (row['id'], label_id)
+            )
+            count += 1
+
+    conn.commit()
+    cursor.close()
+    conn.close()
+    return jsonify({'message': f'Synced tags. {count} tag-links processed.'})
+
+
+# ── Serve static HTML files from root ─────────────────────────────────────────
+# This mirrors how the uni web server serves .html files directly.
+
+@app.route('/')
+def serve_index():
+    return send_from_directory(PROJECT_DIR, 'index.html')
+
+@app.route('/<path:filepath>')
+def serve_files(filepath):
+    """Serve any file from the project root (HTML, CSS, images, etc.)."""
+    return send_from_directory(PROJECT_DIR, filepath)
+
+
+# ── Run ───────────────────────────────────────────────────────────────────────
+
 if __name__ == '__main__':
+    print("Kilburn Klues dev server → http://localhost:5000")
     app.run(debug=True)
+
+
