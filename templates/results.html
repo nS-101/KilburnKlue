@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kilburn Klues - Results</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='stylesheet.css') }}">
+    <link rel="stylesheet" href="static/stylesheet.css">
 </head>
 <body>
     <header class="top-bar">
         <h1>Kilburn Klues</h1>
-        <a href="/" class="nav-btn">Home</a>
+        <a href="index.html" class="nav-btn">Home</a>
     </header>
 
     <div class="container results-container">
@@ -18,30 +18,45 @@
         <div class="results-card">
             <h2>Your Results</h2>
             <div class="score-circle">
-                <span class="score-value">{{ score }}</span>
+                <span class="score-value" id="score-value">…</span>
                 <span class="score-divider">/</span>
-                <span class="score-total">{{ total }}</span>
+                <span class="score-total" id="score-total">…</span>
             </div>
             
-            {% set percentage = (score / total * 100) if total > 0 else 0 %}
-            
-            <div class="score-message">
-                {% if percentage == 100 %}
-                    <p class="excellent">Perfect Score! You're a Kilburn Master!</p>
-                {% elif percentage >= 75 %}
-                    <p class="great">Great job! You really know your locations!</p>
-                {% elif percentage >= 50 %}
-                    <p class="good">Not bad! Keep exploring!</p>
-                {% else %}
-                    <p class="try-again">Keep practicing! You'll get better!</p>
-                {% endif %}
-            </div>
+            <div class="score-message" id="score-message"></div>
         </div>
 
         <div class="results-actions">
-            <a href="/start_game" class="btn play-again-btn">Play Again</a>
-            <a href="/" class="btn home-btn">Back to Home</a>
+            <a href="game.html" class="btn play-again-btn">Play Again</a>
+            <a href="index.html" class="btn home-btn">Back to Home</a>
         </div>
     </div>
+
+    <script>
+        async function loadResults() {
+            try {
+                var res  = await fetch('api.php?action=get_results');
+                var data = await res.json();
+                var score = data.score || 0;
+                var total = data.total || 0;
+                document.getElementById('score-value').textContent = score;
+                document.getElementById('score-total').textContent = total;
+                var pct   = total > 0 ? (score / total * 100) : 0;
+                var msgEl = document.getElementById('score-message');
+                if (pct === 100) {
+                    msgEl.innerHTML = '<p class="excellent">Perfect Score! You\'re a Kilburn Master!</p>';
+                } else if (pct >= 75) {
+                    msgEl.innerHTML = '<p class="great">Great job! You really know your locations!</p>';
+                } else if (pct >= 50) {
+                    msgEl.innerHTML = '<p class="good">Not bad! Keep exploring!</p>';
+                } else {
+                    msgEl.innerHTML = '<p class="try-again">Keep practicing! You\'ll get better!</p>';
+                }
+            } catch (err) {
+                console.error('Failed to load results:', err);
+            }
+        }
+        loadResults();
+    </script>
 </body>
 </html>
