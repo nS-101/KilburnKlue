@@ -14,7 +14,7 @@
             <button onclick="switchView('grid')" class="view-btn">Grid View</button>
             <button onclick="switchView('carousel')" class="view-btn">Carousel View</button>
             <a href="../index.html" class="nav-btn">Home</a>
-            <button class="nav-btn" onclick="sessionStorage.removeItem('kk_user'); window.location='index.html';">Sign Out</button>
+            <button class="nav-btn" onclick="sessionStorage.removeItem('kk_user'); window.location='../index.html';">Sign Out</button>
         </div>
     </header>
 
@@ -61,7 +61,7 @@
         /* ── Load filter tags from the PHP API ────────────────────────────── */
         async function loadTags() {
             try {
-                var res  = await fetch('api.php?action=guide_tags');
+                var res  = await fetch('../api.php?action=guide_tags');
                 var tags = await res.json();
                 if (!Array.isArray(tags)) {
                     console.error('Server error:', tags.error || 'unexpected response');
@@ -83,7 +83,7 @@
         /* ── Load images from the PHP API (with optional tag filter) ──────── */
         async function loadImages(tag) {
             try {
-                var url = 'api.php?action=guide_images';
+                var url = '../api.php?action=../guide_images';
                 if (tag) url += '&tag=' + encodeURIComponent(tag);
 
                 var res  = await fetch(url);
@@ -101,7 +101,7 @@
                     var parts    = filename.replace(/\.[^.]+$/, '').split('_');
                     return {
                         id:    row.id,
-                        url:   'static/images/' + filename,
+                        url:   '../static/images/' + filename,
                         desc:  parts[0] || '',
                         floor: parts[1] || '',
                         diff:  parts[2] || ''

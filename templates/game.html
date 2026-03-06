@@ -12,7 +12,7 @@
         <div class="header-controls">
             <span id="user-name" class="user-name"></span>
             <a href="../index.html" class="nav-btn">Home</a>
-            <button class="nav-btn" onclick="sessionStorage.removeItem('kk_user'); window.location='index.html';">Sign Out</button>
+            <button class="nav-btn" onclick="sessionStorage.removeItem('kk_user'); window.location='../index.html';">Sign Out</button>
         </div>
     </header>
 
@@ -56,7 +56,7 @@
         /* ── Initialise a new game via the PHP API ────────────────────────── */
         async function init() {
             try {
-                const res  = await fetch('api.php?action=start_game');
+                const res  = await fetch('../api.php?action=start_game');
                 const data = await res.json();
 
                 if (data.error) {
@@ -80,7 +80,7 @@
             document.getElementById('progress').textContent =
                 'Question ' + (data.current_index + 1) + ' / ' + data.total;
             document.getElementById('score-display').textContent = 'Score: ' + data.score;
-            document.getElementById('question-image').src = 'static/images/' + q.image_file;
+            document.getElementById('question-image').src = '../static/images/' + q.image_file;
             document.getElementById('question-text').textContent = q.question;
             document.getElementById('option-a').textContent = q.option_a;
             document.getElementById('option-b').textContent = q.option_b;
@@ -103,7 +103,7 @@
             });
 
             try {
-                const res  = await fetch('api.php?action=submit_answer', {
+                const res  = await fetch('../api.php?action=submit_answer', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ answer: answer })
@@ -128,7 +128,7 @@
                     if (data.game_over) {
                         window.location.href = 'results.html';
                     } else {
-                        var nextRes  = await fetch('api.php?action=get_question');
+                        var nextRes  = await fetch('../api.php?action=get_question');
                         var nextData = await nextRes.json();
                         if (nextData.game_over) {
                             window.location.href = 'results.html';
