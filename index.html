@@ -8,24 +8,24 @@
     <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-    <header class="top-bar">
-        <h1>Kilburn Klues </h1>
-        <div class="header-controls">
-            <a href="index.html" class="nav-btn">Home</a>
+<header class="top-bar">
+    <h1>Kilburn Klues</h1>
+    <div class="header-controls">
+        <a href="index.html" class="nav-btn">Home</a>
 
-            <div class="user-menu">
-                <button id="user-menu-toggle" class="nav-btn user-menu-toggle" type="button">
-                    <span id="user-name">Account</span>
-                    <span class="user-menu-arrow">▾</span>
-                </button>
+        <div class="user-menu">
+            <button id="user-menu-toggle" class="nav-btn user-menu-toggle" type="button">
+                <span id="user-name">Account</span>
+                <span class="user-menu-arrow">▾</span>
+            </button>
 
-                <div id="user-dropdown" class="user-dropdown hidden">
-                    <a href="other_buildings.html" class="dropdown-item">Coming Soon</a>
-                    <a href="index.html" id="auth-link" class="dropdown-item">Sign In</a>
-                </div>
+            <div id="user-dropdown" class="user-dropdown hidden">
+                <a href="templates/other_buildings.html" class="dropdown-item">Coming Soon</a>
+                <a href="#" id="auth-link" class="dropdown-item">Sign In</a>
             </div>
         </div>
-    </header>
+    </div>
+</header>
     <!-- Login overlay (dismissable) -->
     <div id="login-overlay" class="login-overlay">
         <div class="login-card">
@@ -163,7 +163,6 @@
             dropdown.classList.add('hidden');
         }
     }
-
     document.addEventListener('click', function (e) {
         var userMenu = document.querySelector('.user-menu');
         var dropdown = document.getElementById('user-dropdown');
@@ -172,6 +171,11 @@
             dropdown.classList.add('hidden');
         }
     });
+
+    var toggleBtn = document.getElementById('user-menu-toggle');
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', toggleDropdown);
+    }
 
     /* If already logged in, hide overlay and update header */
     if (sessionStorage.getItem('kk_user')) {
