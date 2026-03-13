@@ -10,11 +10,19 @@
     <header class="top-bar">
         <h1>Kilburn Klues - Building History</h1>
         <div class="header-controls">
-            <span id="user-name" class="user-name"></span>
             <a href="../index.html" class="nav-btn">Home</a>
-            <button class="nav-btn" onclick="sessionStorage.removeItem('kk_user'); window.location='../index.html';">
-                Sign Out
-            </button>
+
+            <div class="user-menu">
+                <button id="user-menu-toggle" class="nav-btn user-menu-toggle" type="button">
+                    <span id="user-name">Account</span>
+                    <span class="user-menu-arrow">▾</span>
+                </button>
+
+                <div id="user-dropdown" class="user-dropdown hidden">
+                    <a href="other_buildings.html" class="dropdown-item">Coming Soon</a>
+                    <a href="../index.html" id="auth-link" class="dropdown-item">Sign In</a>
+                </div>
+            </div>
         </div>
     </header>
 

@@ -3,172 +3,230 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kilburn Klues - Accessibility</title>
+    <title>Kilburn Klues - Accessibility Guide</title>
     <link rel="stylesheet" href="stylesheet.css">
 </head>
 <body>
     <header class="top-bar">
-        <h1>Kilburn Klues - Accessibility</h1>
+        <h1>Kilburn Klues - Accessibility Guide</h1>
         <div class="header-controls">
-            <span id="user-name" class="user-name"></span>
             <a href="../index.html" class="nav-btn">Home</a>
-            <button class="nav-btn" onclick="sessionStorage.removeItem('kk_user'); window.location='../index.html';">
-                Sign Out
-            </button>
+
+            <div class="user-menu">
+                <button id="user-menu-toggle" class="nav-btn user-menu-toggle" type="button">
+                    <span id="user-name">Account</span>
+                    <span class="user-menu-arrow">▾</span>
+                </button>
+
+                <div id="user-dropdown" class="user-dropdown hidden">
+                    <a href="other_buildings.html" class="dropdown-item">Coming Soon</a>
+                    <a href="../index.html" id="auth-link" class="dropdown-item">Sign In</a>
+                </div>
+            </div>
         </div>
     </header>
 
-    <main class="guide-home">
+    <main class="guide-home history-page">
         <section class="guide-hero">
             <h2 id="guide-heading">Accessibility in the Kilburn Building</h2>
             <p id="guide-message">
-                This page highlights the importance of accessibility in the Kilburn Building
-                and how clear, practical information can help students, staff, and visitors
-                feel more confident using the space.
+                This guide is designed to make the building easier to understand and navigate,
+                with room for route information, lift access guidance, and entrance-specific advice.
             </p>
         </section>
 
+        <article class="history-article">
+            <section class="history-section">
+                <figure class="history-figure">
+                    <div class="history-image-placeholder">
+                        Suggested image: Main accessible entrance or external approach to the building
+                    </div>
+                    <figcaption>
+                        Use an opening image that clearly shows one of the main access points to the building.
+                    </figcaption>
+                </figure>
+
+                <h2>Using this guide</h2>
+                <p>
+                    This page is intended to help users plan how they move through the Kilburn Building before they arrive
+                    and while they are inside. You can use it to explain step-free routes, entrances, lift locations,
+                    and how different parts of the building are best accessed.
+                </p>
+                <p>
+                    The aim is not just to list features, but to make the building feel easier to understand.
+                    Clear route guidance, visual references, and entrance-specific explanations can make a major
+                    difference when a user is trying to move around the building with confidence.
+                </p>
+            </section>
+
+            <section class="history-section">
+                <figure class="history-figure history-figure-right">
+                    <div class="history-image-placeholder">
+                        Suggested image: Entrance 1 and nearby lift or corridor
+                    </div>
+                    <figcaption>
+                        A photo showing the first entrance and the nearest route onward would work well here.
+                    </figcaption>
+                </figure>
+
+                <h2>Entrance 1 route</h2>
+                <p>
+                    This section can explain how to access the building from the first entrance, including whether
+                    the entrance is step-free, whether doors are automatic or manual, and how a user reaches the lift
+                    or key corridor from that point.
+                </p>
+                <p>
+                    You can add a short walkthrough here, such as what a user sees after entering, where they turn,
+                    and how they reach the next stage of the route. Keep it simple, direct, and visual.
+                </p>
+            </section>
+
+            <section class="history-section">
+                <figure class="history-figure history-figure-left">
+                    <div class="history-image-placeholder">
+                        Suggested image: Lift accessed from Entrance 1
+                    </div>
+                    <figcaption>
+                        A clear image of the lift location from this entrance would be useful here.
+                    </figcaption>
+                </figure>
+
+                <h2>Lift access from Entrance 1</h2>
+                <p>
+                    This section can describe where the lift is located relative to the entrance and whether there are
+                    any features users should be aware of on the route, such as heavy doors, narrow turns, changes in level,
+                    or less obvious signage.
+                </p>
+                <p>
+                    If useful, you can also explain which floors or areas are most easily reached from this lift and how
+                    users continue their route after leaving it.
+                </p>
+            </section>
+
+            <section class="history-section">
+                <figure class="history-figure history-figure-right">
+                    <div class="history-image-placeholder">
+                        Suggested image: Entrance 2 and approach into the building
+                    </div>
+                    <figcaption>
+                        Use an image that helps users recognise the second entrance immediately.
+                    </figcaption>
+                </figure>
+
+                <h2>Entrance 2 route</h2>
+                <p>
+                    This section can cover the second entrance in the same way, with details about the approach,
+                    accessibility of the entry point, and the best route onward once inside.
+                </p>
+                <p>
+                    If this entrance is better for reaching certain rooms, lifts, or corridors, this is the place
+                    to explain that. It is often helpful to describe the route from the user’s point of view,
+                    step by step.
+                </p>
+            </section>
+
+            <section class="history-section">
+                <figure class="history-figure history-figure-left">
+                    <div class="history-image-placeholder">
+                        Suggested image: Lift accessed from Entrance 2
+                    </div>
+                    <figcaption>
+                        This can be a close image of the lift itself or a wider image showing how to reach it.
+                    </figcaption>
+                </figure>
+
+                <h2>Lift access from Entrance 2</h2>
+                <p>
+                    Here you can explain how the second entrance connects to another lift or route through the building.
+                    If it serves as the better option for step-free access to particular areas, make that clear.
+                </p>
+                <p>
+                    This section is also a good place to mention any practical differences between the two routes,
+                    such as ease of navigation, distance, visibility of signage, or the number of doors along the way.
+                </p>
+            </section>
+
+            <section class="history-section">
+                <figure class="history-figure">
+                    <div class="history-image-placeholder">
+                        Suggested image: Corridor route, accessible toilet, reception point, or major landmark
+                    </div>
+                    <figcaption>
+                        You can use this slot for whichever practical accessibility feature is most useful.
+                    </figcaption>
+                </figure>
+
+                <h2>Other access information</h2>
+                <p>
+                    This section can be used for any additional details you want users to know, such as accessible toilets,
+                    reception points, quieter routes, important landmarks, or the best way to reach specific teaching spaces.
+                </p>
+                <p>
+                    If you want, you can also use this section to explain which route is generally easiest for first-time
+                    visitors, or to add any building-specific tips that make navigation simpler.
+                </p>
+            </section>
+        </article>
+
         <section class="guide-preview">
-            <h2>Why accessibility matters</h2>
+            <h2>What to include on this page</h2>
             <div class="preview-grid">
                 <div class="preview-box">
-                    <h3>Confidence in the Space</h3>
-                    <p>
-                        The Kilburn Building is used by a wide range of people throughout the year.
-                        For many visitors, especially those arriving for the first time, navigating
-                        a large academic building can be difficult. Accessibility helps make the
-                        space easier to understand and more comfortable to use.
-                    </p>
+                    <h3>Entrance Photos</h3>
+                    <p>Show each entrance clearly so users can recognise where they need to go before arriving.</p>
                 </div>
 
                 <div class="preview-box">
-                    <h3>More Than Physical Access</h3>
-                    <p>
-                        Accessibility is not only about entering a building. It also includes clear
-                        routes, understandable signage, information about facilities, and useful
-                        guidance that helps people prepare before they arrive.
-                    </p>
+                    <h3>Lift Locations</h3>
+                    <p>Add images of the lifts and explain how they are reached from each entrance.</p>
                 </div>
 
                 <div class="preview-box">
-                    <h3>Support for Different Needs</h3>
-                    <p>
-                        Clear accessibility information can be especially valuable for users with
-                        mobility needs, sensory sensitivities, or anyone who feels uncertain in
-                        unfamiliar environments.
-                    </p>
-                </div>
-            </div>
-        </section>
-
-        <section class="guide-preview">
-            <h2>Planning a visit</h2>
-            <div class="preview-grid">
-                <div class="preview-box">
-                    <h3>Knowing What to Expect</h3>
-                    <p>
-                        Before visiting the Kilburn Building, it can be helpful to understand where
-                        entrances are located, which routes are easiest to follow, and where important
-                        facilities can be found. This kind of information can reduce stress and help
-                        users feel more prepared.
-                    </p>
-                </div>
-
-                <div class="preview-box">
-                    <h3>Useful Information</h3>
-                    <p>
-                        Accessibility-focused building guidance may include entrances, lifts, toilets,
-                        support points, and route descriptions. Even simple details can make a large
-                        difference when someone is trying to move around a building independently.
-                    </p>
-                </div>
-
-                <div class="preview-box">
-                    <h3>Reducing Uncertainty</h3>
-                    <p>
-                        A clearer idea of the building layout can help people recognise spaces more
-                        easily and avoid the uncertainty that often comes with arriving somewhere new.
-                    </p>
-                </div>
-            </div>
-        </section>
-
-        <section class="guide-preview">
-            <h2>How Kilburn Klues can help</h2>
-            <div class="preview-grid">
-                <div class="preview-box">
-                    <h3>Visual Guidance</h3>
-                    <p>
-                        Kilburn Klues can support accessibility by helping users recognise key
-                        locations through images and building information. Familiarity with spaces
-                        before arrival can make navigation much easier.
-                    </p>
-                </div>
-
-                <div class="preview-box">
-                    <h3>Clearer Navigation</h3>
-                    <p>
-                        By presenting information in a structured and readable way, the site can help
-                        users understand where they are going and how different parts of the building
-                        connect to one another.
-                    </p>
-                </div>
-
-                <div class="preview-box">
-                    <h3>Inclusive Design</h3>
-                    <p>
-                        Accessibility should remain a central part of the project. Clear language,
-                        readable layouts, well-labelled images, and accurate information all contribute
-                        to a more inclusive experience of the Kilburn Building.
-                    </p>
-                </div>
-            </div>
-        </section>
-
-        <section class="guide-preview">
-            <h2>Looking ahead</h2>
-            <div class="preview-grid">
-                <div class="preview-box">
-                    <h3>Improving the Experience</h3>
-                    <p>
-                        As the site develops, this page can be expanded with more detailed and verified
-                        information about the Kilburn Building. This could include routes, facilities,
-                        support points, and other practical details that make visiting the building easier.
-                    </p>
-                </div>
-
-                <div class="preview-box">
-                    <h3>Useful and Reliable Information</h3>
-                    <p>
-                        Accessibility information is most effective when it is accurate and regularly
-                        reviewed. Keeping the content clear and up to date will make the guide more
-                        useful for everyone who relies on it.
-                    </p>
-                </div>
-
-                <div class="preview-box">
-                    <h3>A More Inclusive Building</h3>
-                    <p>
-                        Making information easier to access helps create a better experience for all
-                        users. Accessibility is ultimately about helping people move through the building
-                        with greater confidence, independence, and clarity.
-                    </p>
+                    <h3>Route Walkthroughs</h3>
+                    <p>Use short, direct route descriptions to guide users through the building step by step.</p>
                 </div>
             </div>
         </section>
     </main>
 
-<script>
-    const storedUser = sessionStorage.getItem('kk_user');
+    <script>
+        function getCurrentUser() {
+            const storedUser = sessionStorage.getItem('kk_user');
+            return storedUser ? JSON.parse(storedUser) : null;
+        }
 
-    if (storedUser) {
-        const user = JSON.parse(storedUser);
+        const user = getCurrentUser();
+        const userNameEl = document.getElementById('user-name');
+        const authLink = document.getElementById('auth-link');
+        const dropdown = document.getElementById('user-dropdown');
+        const toggle = document.getElementById('user-menu-toggle');
 
-        document.getElementById('user-name').textContent = user.name;
-        document.getElementById('guide-message').textContent =
-            `Welcome back, ${user.name}. This page explores why accessibility matters in the Kilburn Building and how clear information can support a more inclusive experience.`;
-    }
-</script>
+        if (user) {
+            userNameEl.textContent = user.name;
+            authLink.textContent = 'Sign Out';
+            authLink.href = '../index.html';
+            authLink.addEventListener('click', function () {
+                sessionStorage.removeItem('kk_user');
+            });
+
+            document.getElementById('guide-message').textContent =
+                `Welcome back, ${user.name}. This page can be used to explain entrances, lifts, and different accessible routes through the Kilburn Building.`;
+        } else {
+            userNameEl.textContent = 'Account';
+            authLink.textContent = 'Sign In';
+            authLink.href = '../index.html';
+        }
+
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            dropdown.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!document.querySelector('.user-menu').contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+    </script>
 </body>
 </html>
-
