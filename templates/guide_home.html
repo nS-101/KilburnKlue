@@ -10,11 +10,19 @@
     <header class="top-bar">
         <h1>Kilburn Klues - Guide</h1>
         <div class="header-controls">
-            <span id="user-name" class="user-name"></span>
             <a href="../index.html" class="nav-btn">Home</a>
-            <button class="nav-btn" onclick="sessionStorage.removeItem('kk_user'); window.location='../index.html';">
-                Sign Out
-            </button>
+
+            <div class="user-menu">
+                <button id="user-menu-toggle" class="nav-btn user-menu-toggle" type="button">
+                    <span id="user-name">Account</span>
+                    <span class="user-menu-arrow">▾</span>
+                </button>
+
+                <div id="user-dropdown" class="user-dropdown hidden">
+                    <a href="other_buildings.html" class="dropdown-item">Coming Soon</a>
+                    <a href="../index.html" id="auth-link" class="dropdown-item">Sign In</a>
+                </div>
+            </div>
         </div>
     </header>
 
@@ -23,7 +31,7 @@
             <h2 id="guide-heading">Explore the Kilburn Building</h2>
             <p id="guide-message">
                 Use the guide to browse images, discover locations, explore the history of the Kilburn Building,
-                read about accessibility, and view other building guides.
+                and read about accessibility.
             </p>
         </section>
 
@@ -40,12 +48,7 @@
 
             <a href="accessbility_guide.html" class="guide-card">
                 <h3>Accessibility Guide</h3>
-                <p>Read about accessibility in the Kilburn Building and how clear information can support all users.</p>
-            </a>
-
-            <a href="other_buildings.html" class="guide-card">
-                <h3>Other Building Guides</h3>
-                <p>Discover more building guide projects, including Rothwell Routes, Gilbert Guide, and more.</p>
+                <p>Explore routes, entrances, lifts, and practical accessibility information for the building.</p>
             </a>
         </section>
 
@@ -66,25 +69,48 @@
                     <h3>Accessibility Support</h3>
                     <p>Explore accessibility-focused information designed to make the building easier to understand and use.</p>
                 </div>
-
-                <div class="preview-box">
-                    <h3>Other Buildings</h3>
-                    <p>See the wider set of building guides currently in development across campus.</p>
-                </div>
             </div>
         </section>
     </main>
 
-<script>
-    const storedUser = sessionStorage.getItem('kk_user');
+    <script>
+        function getCurrentUser() {
+            const storedUser = sessionStorage.getItem('kk_user');
+            return storedUser ? JSON.parse(storedUser) : null;
+        }
 
-    if (storedUser) {
-        const user = JSON.parse(storedUser);
+        const user = getCurrentUser();
+        const userNameEl = document.getElementById('user-name');
+        const authLink = document.getElementById('auth-link');
+        const dropdown = document.getElementById('user-dropdown');
+        const toggle = document.getElementById('user-menu-toggle');
 
-        document.getElementById('user-name').textContent = user.name;
-        document.getElementById('guide-message').textContent =
-            `Welcome back, ${user.name}. Use the guide to browse images, discover locations, explore the history of the Kilburn Building, read about accessibility, and view other building guides.`;
-    }
-</script>
+        if (user) {
+            userNameEl.textContent = user.name;
+            authLink.textContent = 'Sign Out';
+            authLink.href = '../index.html';
+            authLink.addEventListener('click', function () {
+                sessionStorage.removeItem('kk_user');
+            });
+
+            document.getElementById('guide-message').textContent =
+                `Welcome back, ${user.name}. Use the guide to browse images, discover locations, explore the history of the Kilburn Building, and read about accessibility.`;
+        } else {
+            userNameEl.textContent = 'Account';
+            authLink.textContent = 'Sign In';
+            authLink.href = '../index.html';
+        }
+
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            dropdown.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!document.querySelector('.user-menu').contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+    </script>
 </body>
 </html>
