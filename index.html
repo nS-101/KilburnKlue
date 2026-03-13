@@ -5,12 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kilburn Klues</title>
     <link rel="stylesheet" href="templates/stylesheet.css">
+    <script src="templates/theme.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
     <header class="top-bar">
         <h1>Kilburn Klues</h1>
         <div class="header-controls">
+            <button id="theme-toggle" class="nav-btn" onclick="toggleTheme()">🌙 Dark Mode</button>
             <span id="user-name" class="user-name" style="display:none;"></span>
             <button id="sign-in-btn" class="nav-btn" onclick="showLogin()">Sign In</button>
             <button id="sign-out-btn" class="nav-btn" style="display:none;" onclick="signOut()">Sign Out</button>

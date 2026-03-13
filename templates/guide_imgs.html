@@ -5,11 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kilburn Klues - Guide</title>
     <link rel="stylesheet" href="stylesheet.css">
+    <script src="theme.js"></script>
 </head>
 <body>
     <header class="top-bar">
         <h1>Kilburn Klues - Guide</h1>
         <div class="header-controls">
+            <button id="theme-toggle" class="nav-btn" onclick="toggleTheme()">🌙 Dark Mode</button>
             <span id="user-name" class="user-name"></span>
             <button onclick="switchView('grid')" class="view-btn">Grid View</button>
             <button onclick="switchView('carousel')" class="view-btn">Carousel View</button>
