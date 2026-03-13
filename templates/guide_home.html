@@ -22,8 +22,8 @@
         <section class="guide-hero">
             <h2 id="guide-heading">Explore the Kilburn Building</h2>
             <p id="guide-message">
-                Use the guide to browse images, discover locations, and learn more
-                about the history of the Kilburn Building.
+                Use the guide to browse images, discover locations, explore the history of the Kilburn Building,
+                read about accessibility, and view other building guides.
             </p>
         </section>
 
@@ -37,6 +37,16 @@
                 <h3>Building History</h3>
                 <p>Learn more about the history, background, and significance of the Kilburn Building.</p>
             </a>
+
+            <a href="accessbility_guide.html" class="guide-card">
+                <h3>Accessibility Guide</h3>
+                <p>Read about accessibility in the Kilburn Building and how clear information can support all users.</p>
+            </a>
+
+            <a href="other_buildings.html" class="guide-card">
+                <h3>Other Building Guides</h3>
+                <p>Discover more building guide projects, including Rothwell Routes, Gilbert Guide, and more.</p>
+            </a>
         </section>
 
         <section class="guide-preview">
@@ -49,12 +59,17 @@
 
                 <div class="preview-box">
                     <h3>Historic Information</h3>
-                    <p>Learn about the background of the Kilburn Building and its role within the university.</p>
+                    <p>Learn about the background of the Kilburn Building and its place in Manchester’s computing history.</p>
                 </div>
 
                 <div class="preview-box">
-                    <h3>Navigation Support</h3>
-                    <p>Use the guide to build confidence recognising locations and finding your way around.</p>
+                    <h3>Accessibility Support</h3>
+                    <p>Explore accessibility-focused information designed to make the building easier to understand and use.</p>
+                </div>
+
+                <div class="preview-box">
+                    <h3>Other Buildings</h3>
+                    <p>See the wider set of building guides currently in development across campus.</p>
                 </div>
             </div>
         </section>
@@ -66,7 +81,7 @@
         if (user) {
             document.getElementById('user-name').textContent = user;
             document.getElementById('guide-message').textContent =
-                `Welcome back, ${user}. Use the guide to browse images, discover locations, and learn more about the history of the Kilburn Building.`;
+                `Welcome back, ${user}. Use the guide to browse images, discover locations, explore the history of the Kilburn Building, read about accessibility, and view other building guides.`;
         }
     </script>
 </body>

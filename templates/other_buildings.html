@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Building Guides - Coming Soon</title>
+    <link rel="stylesheet" href="stylesheet.css">
+</head>
+<body>
+    <header class="top-bar">
+        <h1>Building Guides - Coming Soon</h1>
+        <div class="header-controls">
+            <span id="user-name" class="user-name"></span>
+            <a href="../index.html" class="nav-btn">Home</a>
+            <button
+                class="nav-btn"
+                onclick="sessionStorage.removeItem('kk_user'); window.location='../index.html';">
+                Sign Out
+            </button>
+        </div>
+    </header>
+
+    <main class="guide-home coming-soon-page">
+        <section class="guide-hero">
+            <h2 id="guide-heading">More building guides are on the way</h2>
+            <p id="guide-message">
+                Explore the next set of navigation and discovery apps being developed to help users
+                find their way around university buildings with more confidence.
+            </p>
+        </section>
+
+        <section class="coming-guides-grid">
+            <article class="guide-card coming-card">
+                <div class="coming-card-image">
+                    <img src="../static/buildings/nancy.jpg" alt="Nancy Rothwell Building">
+                    <span class="coming-badge">Coming Soon</span>
+                </div>
+                <div class="coming-card-content">
+                    <h3>Rothwell Routes</h3>
+                    <p>A guide for exploring the Nancy Rothwell Building and getting your bearings more easily.</p>
+                </div>
+            </article>
+
+            <article class="guide-card coming-card">
+                <div class="coming-card-image">
+                    <img src="../static/buildings/gilbert.jpg" alt="Alan Gilbert Building">
+                    <span class="coming-badge">Coming Soon</span>
+                </div>
+                <div class="coming-card-content">
+                    <h3>Gilbert Guide</h3>
+                    <p>A building guide for the Alan Gilbert building, designed to support wayfinding and recognition.</p>
+                </div>
+            </article>
+
+            <article class="guide-card coming-card">
+                <div class="coming-card-image">
+                    <img src="../static/buildings/simon.jpg" alt="Simon Building">
+                    <span class="coming-badge">Coming Soon</span>
+                </div>
+                <div class="coming-card-content">
+                    <h3>Simon Secrets</h3>
+                    <p>A new Simon Building companion to help users discover locations and navigate the space.</p>
+                </div>
+            </article>
+
+            <article class="guide-card coming-card">
+                <div class="coming-card-image">
+                    <img src="../static/buildings/roscoe.jpg" alt="Roscoe Building">
+                    <span class="coming-badge">Coming Soon</span>
+                </div>
+                <div class="coming-card-content">
+                    <h3>Roscoe Radar</h3>
+                    <p>A visual and location-based guide to help users explore the Roscoe Building more effectively.</p>
+                </div>
+            </article>
+
+            <article class="guide-card coming-card">
+                <div class="coming-card-image">
+                    <img src="../static/buildings/whitworth.jpg" alt="Whitworth Building">
+                    <span class="coming-badge">Coming Soon</span>
+                </div>
+                <div class="coming-card-content">
+                    <h3>Whitworth Wayfinder</h3>
+                    <p>A guide focused on helping users navigate and familiarise themselves with the Whitworth Building.</p>
+                </div>
+            </article>
+
+            <article class="guide-card coming-card">
+                <div class="coming-card-image">
+                    <img src="../static/buildings/armitage.jpg" alt="Armitage Building">
+                    <span class="coming-badge">Coming Soon</span>
+                </div>
+                <div class="coming-card-content">
+                    <h3>Armitage Atlas</h3>
+                    <p>A navigation-focused guide to support exploration and orientation inside the Armitage Building.</p>
+                </div>
+            </article>
+        </section>
+
+        <section class="guide-preview">
+            <h2>What these guides will offer</h2>
+            <div class="preview-grid">
+                <div class="preview-box">
+                    <h3>Building Images</h3>
+                    <p>Browse photos of important locations to become more familiar with each building layout.</p>
+                </div>
+
+                <div class="preview-box">
+                    <h3>Wayfinding Support</h3>
+                    <p>Use visual references and guide content to make finding rooms and routes easier.</p>
+                </div>
+
+                <div class="preview-box">
+                    <h3>Building Insight</h3>
+                    <p>Learn more about the spaces, their structure, and what users can expect inside them.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const user = sessionStorage.getItem('kk_user');
+
+        if (user) {
+            document.getElementById('user-name').textContent = user;
+            document.getElementById('guide-message').textContent =
+                `Welcome back, ${user}. More building guides are currently in development and will be available soon.`;
+        }
+    </script>
+</body>
+</html>
+
+
