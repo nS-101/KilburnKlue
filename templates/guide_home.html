@@ -75,14 +75,16 @@
         </section>
     </main>
 
-    <script>
-        const user = sessionStorage.getItem('kk_user');
+<script>
+    const storedUser = sessionStorage.getItem('kk_user');
 
-        if (user) {
-            document.getElementById('user-name').textContent = user;
-            document.getElementById('guide-message').textContent =
-                `Welcome back, ${user}. Use the guide to browse images, discover locations, explore the history of the Kilburn Building, read about accessibility, and view other building guides.`;
-        }
-    </script>
+    if (storedUser) {
+        const user = JSON.parse(storedUser);
+
+        document.getElementById('user-name').textContent = user.name;
+        document.getElementById('guide-message').textContent =
+            `Welcome back, ${user.name}. Use the guide to browse images, discover locations, explore the history of the Kilburn Building, read about accessibility, and view other building guides.`;
+    }
+</script>
 </body>
 </html>

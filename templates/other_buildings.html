@@ -118,15 +118,17 @@
         </section>
     </main>
 
-    <script>
-        const user = sessionStorage.getItem('kk_user');
+<script>
+    const storedUser = sessionStorage.getItem('kk_user');
 
-        if (user) {
-            document.getElementById('user-name').textContent = user;
-            document.getElementById('guide-message').textContent =
-                `Welcome back, ${user}. More building guides are currently in development and will be available soon.`;
-        }
-    </script>
+    if (storedUser) {
+        const user = JSON.parse(storedUser);
+
+        document.getElementById('user-name').textContent = user.name;
+        document.getElementById('guide-message').textContent =
+            `Welcome back, ${user.name}. More building guides are currently in development and will be available soon.`;
+    }
+</script>
 </body>
 </html>
 
