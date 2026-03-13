@@ -9,14 +9,23 @@
 </head>
 <body>
     <header class="top-bar">
-        <h1>Kilburn Klues</h1>
+        <h1>Kilburn Klues </h1>
         <div class="header-controls">
-            <span id="user-name" class="user-name" style="display:none;"></span>
-            <button id="sign-in-btn" class="nav-btn" onclick="showLogin()">Sign In</button>
-            <button id="sign-out-btn" class="nav-btn" style="display:none;" onclick="signOut()">Sign Out</button>
+            <a href="../index.html" class="nav-btn">Home</a>
+
+            <div class="user-menu">
+                <button id="user-menu-toggle" class="nav-btn user-menu-toggle" type="button">
+                    <span id="user-name">Account</span>
+                    <span class="user-menu-arrow">▾</span>
+                </button>
+
+                <div id="user-dropdown" class="user-dropdown hidden">
+                    <a href="other_buildings.html" class="dropdown-item">Coming Soon</a>
+                    <a href="../index.html" id="auth-link" class="dropdown-item">Sign In</a>
+                </div>
+            </div>
         </div>
     </header>
-
     <!-- Login overlay (dismissable) -->
     <div id="login-overlay" class="login-overlay">
         <div class="login-card">
