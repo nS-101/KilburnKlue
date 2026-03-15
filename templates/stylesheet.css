@@ -488,6 +488,11 @@ p {
     font-weight: bold;
     margin: 0 5px;
 }
+.view-btn:active, .view-btn:focus {
+    background: #ff9a3c;
+    outline: 2px solid white;
+}
+
 
 /* Grid Card Styling to match the Carousel */
 .item {

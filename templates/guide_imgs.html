@@ -34,6 +34,11 @@
         </select>
     </div>
 
+    <div class="view-controls" style="text-align: center; margin-bottom: 20px;">
+        <button class="view-btn" onclick="switchView('grid')">Grid View</button>
+        <button class="view-btn" onclick="switchView('carousel')">Carousel View</button>
+    </div>
+
     <div id="gridView">
         <div class="grid" id="grid-container">
             <!-- Grid items populated by JavaScript from api.php -->
@@ -91,11 +96,14 @@
         /* ── Load images from the PHP API (with optional tag filter) ──────── */
         async function loadImages(tag) {
         try {
-            var url = '../api.php?action=guide_images';
-            if (tag) url += '&tag=' + encodeURIComponent(tag);
+            // 1. Fixed URL building: Use '?' for the first parameter in Flask
+            var url = '/api/guide_images';
+            if (tag) url += '?tag=' + encodeURIComponent(tag);
 
             var res  = await fetch(url);
             var data = await res.json();
+            
+            console.log('Loaded images:', data);
 
             if (!Array.isArray(data)) {
                 console.error('Server error:', data.error || 'unexpected response');
@@ -105,12 +113,16 @@
             }
 
             images = data.map(function (row) {
-                var filename = row.image_file || row.image_url.split('/').pop();
-                var parts    = filename.replace(/\.[^.]+$/, '').split('_');
+                // 2. Ensure we get a string even if image_file is missing
+                var rawPath = row.image_file || row.image_url || '';
+                var filename = rawPath.split('/').pop();
+                
+                var parts = filename.replace(/\.[^.]+$/, '').split('_');
                 return {
                     id:    row.id,
-                    url:   '../static/images/' + filename,
-                    desc:  parts[0] || '',
+                    // 3. Flask Path: Change '../static/images/' to '/static/images/'
+                    url:   '/static/images/' + filename,
+                    desc:  parts[0] || 'Unknown',
                     floor: parts[1] || '',
                     diff:  parts[2] || ''
                 };
@@ -118,7 +130,9 @@
 
             renderGrid();
             currentCarousel = 0;
-            showCarousel(0);
+            if (images.length > 0) {
+                showCarousel(0);
+            }
         } catch (err) {
             console.error('Failed to load images:', err);
         }
@@ -133,10 +147,11 @@
                 /* Card */
                 var item = document.createElement('div');
                 item.className = 'item';
-                item.innerHTML =
-                    '<a href="#img-' + i + '">' +
+                // Replace the current item.innerHTML logic with this:
+                item.innerHTML = 
+                    '<div style="cursor:pointer;" onclick="currentCarousel=' + i + '; switchView(\'carousel\')">' +
                         '<img src="' + img.url + '" alt="Quiz Image">' +
-                    '</a>' +
+                    '</div>' +
                     '<div class="carousel-caption">' +
                         '<div class="description">' + img.desc + '</div>' +
                         '<div class="carousel-tags">' +

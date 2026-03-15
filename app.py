@@ -26,7 +26,7 @@ PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_CONFIG = {
     'host': 'dbhost.cs.man.ac.uk',
     'user': 'h43643ar',
-    'password': 'WpPz0K7ypAN254xVrWXfTcrSXf9r0ZzNHVgb1aznLAk',
+    'password': '+TIXvZtQ30zPjxlkUX3LY1VOwluyrU2jYPN1kh+S+o0', #change password back to normal to make application functional
     'database': '2025_comp10120_x16',
     'connection_timeout': 5
 }
@@ -70,7 +70,7 @@ def api_endpoint_post():
 
 
 # ── Guide API ─────────────────────────────────────────────────────────────────
-
+@app.route('/api/gujide_images')
 def api_guide_images():
     tag = request.args.get('tag', '').strip()
     conn = get_db()
