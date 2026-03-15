@@ -32,7 +32,13 @@ DB_CONFIG = {
 }
 
 def get_db():
-    return mysql.connector.connect(**DB_CONFIG)
+    try:
+        conn = mysql.connector.connect(**DB_CONFIG)
+        print("--- Database Connected Successfully ---")
+        return conn
+    except mysql.connector.Error as err:
+        print(f"CRITICAL DATABASE ERROR: {err}") # This will tell you if it's a password, IP, or timeout issue
+        return None
 
 
 # ── API endpoint (mirrors api.php) ───────────────────────────────────────────
