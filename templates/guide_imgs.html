@@ -74,7 +74,7 @@
         /* ── Load filter tags from the PHP API ────────────────────────────── */
         async function loadTags() {
             try {
-                var res  = await fetch('../api.php?action=guide_tags');
+                var res  = await fetch('api/guide_tags');
                 var tags = await res.json();
                 if (!Array.isArray(tags)) {
                     console.error('Server error:', tags.error || 'unexpected response');
@@ -97,7 +97,7 @@
         async function loadImages(tag) {
         try {
             // 1. Fixed URL building: Use '?' for the first parameter in Flask
-            var url = '/api/guide_images';
+            var url = 'api/guide_images';
             if (tag) url += '?tag=' + encodeURIComponent(tag);
 
             var res  = await fetch(url);
@@ -121,7 +121,7 @@
                 return {
                     id:    row.id,
                     // 3. Flask Path: Change '../static/images/' to '/static/images/'
-                    url:   '/static/images/' + filename,
+                    url:   'static/images/' + filename,
                     desc:  parts[0] || 'Unknown',
                     floor: parts[1] || '',
                     diff:  parts[2] || ''
