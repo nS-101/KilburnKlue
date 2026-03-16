@@ -885,6 +885,17 @@ p {
 
 /* --- User dropdown menu --- */
 
+.total-score-badge {
+    padding: 0.45rem 0.9rem;
+    background: rgba(255, 122, 24, 0.15);
+    border: 1.5px solid #ff7a18;
+    border-radius: 20px;
+    color: #ff7a18;
+    font-weight: 600;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
 .user-menu {
     position: relative;
 }
