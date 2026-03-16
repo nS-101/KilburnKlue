@@ -12,6 +12,8 @@
         <div class="header-controls">
             <a href="../index.html" class="nav-btn">Home</a>
 
+            <span id="total-score" class="total-score-badge"></span>
+
             <div class="user-menu">
                 <button id="user-menu-toggle" class="nav-btn user-menu-toggle" type="button">
                     <span id="user-name">Account</span>
@@ -70,6 +72,11 @@
                 } else {
                     msgEl.innerHTML = '<p class="try-again">Keep practicing! You\'ll get better!</p>';
                 }
+
+                /* Save score to user account if signed in */
+                if (score > 0 && typeof saveGameScore === 'function') {
+                    saveGameScore(score);
+                }
             } catch (err) {
                 console.error('Failed to load results:', err);
             }
@@ -83,5 +90,6 @@
 
         loadResults();
     </script>
+    <script src="../static/scores.js"></script>
 </body>
 </html>

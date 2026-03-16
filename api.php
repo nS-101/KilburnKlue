@@ -50,7 +50,9 @@ switch ($action) {
     case 'get_question':  getQuestion($conn);  break;
     case 'submit_answer': submitAnswer($conn); break;
     case 'get_results':   getResults();        break;
-    case 'sync_tags':     syncTags($conn);     break;
+    case 'sync_tags':        syncTags($conn);        break;
+    case 'get_total_score': getTotalScore($conn);  break;
+    case 'add_score':       addScore($conn);       break;
     default:
         echo json_encode(['error' => 'Unknown action: ' . $action]);
 }
@@ -253,4 +255,67 @@ function syncTags($conn) {
     }
 
     echo json_encode(['message' => "Synced tags. $count tag-links processed."]);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ *  USER SCORES
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+function ensureUserScoresTable($conn) {
+    $conn->query("
+        CREATE TABLE IF NOT EXISTS user_scores (
+            google_id   VARCHAR(255) PRIMARY KEY,
+            email       VARCHAR(255),
+            name        VARCHAR(255),
+            total_score INT DEFAULT 0
+        )
+    ");
+}
+
+function getTotalScore($conn) {
+    $googleId = isset($_GET['google_id']) ? trim($_GET['google_id']) : '';
+    if ($googleId === '') {
+        echo json_encode(['total_score' => 0]);
+        return;
+    }
+
+    ensureUserScoresTable($conn);
+    $stmt = $conn->prepare('SELECT total_score FROM user_scores WHERE google_id = ?');
+    $stmt->bind_param('s', $googleId);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    echo json_encode(['total_score' => $row ? (int)$row['total_score'] : 0]);
+}
+
+function addScore($conn) {
+    $input = json_decode(file_get_contents('php://input'), true);
+    $googleId = isset($input['google_id']) ? trim($input['google_id']) : '';
+    if ($googleId === '') {
+        http_response_code(400);
+        echo json_encode(['error' => 'google_id required']);
+        return;
+    }
+
+    $email = isset($input['email']) ? $input['email'] : '';
+    $name  = isset($input['name'])  ? $input['name']  : '';
+    $score = isset($input['score']) ? (int)$input['score'] : 0;
+
+    ensureUserScoresTable($conn);
+
+    $stmt = $conn->prepare("
+        INSERT INTO user_scores (google_id, email, name, total_score)
+        VALUES (?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE
+            email = VALUES(email),
+            name  = VALUES(name),
+            total_score = total_score + VALUES(total_score)
+    ");
+    $stmt->bind_param('sssi', $googleId, $email, $name, $score);
+    $stmt->execute();
+
+    $stmt2 = $conn->prepare('SELECT total_score FROM user_scores WHERE google_id = ?');
+    $stmt2->bind_param('s', $googleId);
+    $stmt2->execute();
+    $row = $stmt2->get_result()->fetch_assoc();
+    echo json_encode(['total_score' => $row ? (int)$row['total_score'] : $score]);
 }
