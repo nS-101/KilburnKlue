@@ -11,6 +11,7 @@ On the uni server (web.cs.manchester.ac.uk) api.php does this job natively.
 """
 
 import os
+import math
 import random
 import mysql.connector
 from flask import Flask, jsonify, request, session, send_from_directory
@@ -148,7 +149,11 @@ def _send_current_question():
     conn.close()
 
     if q:
-        q['image_file'] = os.path.basename(q.get('image_url', ''))
+        q['image_file']     = os.path.basename(q.get('image_url', ''))
+        q['floorplan_file'] = os.path.basename(q['floorplan_url']) if q.get('floorplan_url') else None
+        # Never expose the correct location before the user answers
+        q.pop('correct_x', None)
+        q.pop('correct_y', None)
 
     return jsonify({
         'question': q,
@@ -161,14 +166,7 @@ def api_submit_answer():
     if 'question_ids' not in session:
         return jsonify({'error': 'No game in progress'})
 
-    # Accept answer from JSON body, form data, or query string
-    data = request.get_json(silent=True)
-    if data and 'answer' in data:
-        answer = data['answer']
-    elif request.form.get('answer'):
-        answer = request.form['answer']
-    else:
-        answer = request.args.get('answer', '')
+    data = request.get_json(silent=True) or {}
 
     idx = session['current_index']
     ids = session['question_ids']
@@ -176,26 +174,58 @@ def api_submit_answer():
 
     conn = get_db()
     cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT correct_answer FROM quiz_questions WHERE id = %s", (qid,))
+    cursor.execute(
+        "SELECT question_type, correct_answer, correct_x, correct_y, score FROM quiz_questions WHERE id = %s",
+        (qid,)
+    )
     row = cursor.fetchone()
     cursor.close()
     conn.close()
 
-    is_correct = (answer == row['correct_answer'])
-    if is_correct:
-        session['score'] = session.get('score', 0) + 1
-    session['current_index'] = idx + 1
+    question_type = row.get('question_type') or 'mcq'
 
-    game_over = (session['current_index'] >= len(ids))
+    if question_type == 'map':
+        gx = float(data.get('x', 0))
+        gy = float(data.get('y', 0))
+        cx = float(row['correct_x'])
+        cy = float(row['correct_y'])
+        distance = math.sqrt((gx - cx) ** 2 + (gy - cy) ** 2)
+        max_score = int(row['score']) if row.get('score') else 10
+        # Full points within 2%, zero at 30%, linear between
+        points = int(round(max_score * max(0, min(1, (30 - distance) / 28))))
+        session['score'] = session.get('score', 0) + points
+        session['current_index'] = idx + 1
+        game_over = session['current_index'] >= len(ids)
 
-    return jsonify({
-        'correct': is_correct,
-        'correct_answer': row['correct_answer'],
-        'game_over': game_over,
-        'score': session['score'],
-        'current_index': session['current_index'],
-        'total': len(ids)
-    })
+        return jsonify({
+            'question_type': 'map',
+            'correct_x':     cx,
+            'correct_y':     cy,
+            'distance':      round(distance, 1),
+            'points_earned': points,
+            'max_score':     max_score,
+            'game_over':     game_over,
+            'score':         session['score'],
+            'current_index': session['current_index'],
+            'total':         len(ids)
+        })
+    else:
+        # MCQ — original logic
+        answer = data.get('answer') or request.form.get('answer') or request.args.get('answer', '')
+        is_correct = (answer == row['correct_answer'])
+        if is_correct:
+            session['score'] = session.get('score', 0) + 1
+        session['current_index'] = idx + 1
+        game_over = session['current_index'] >= len(ids)
+
+        return jsonify({
+            'correct':        is_correct,
+            'correct_answer': row['correct_answer'],
+            'game_over':      game_over,
+            'score':          session['score'],
+            'current_index':  session['current_index'],
+            'total':          len(ids)
+        })
 
 def api_get_results():
     score = session.get('score', 0)
