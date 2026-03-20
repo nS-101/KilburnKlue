@@ -58,6 +58,10 @@ def api_endpoint():
             return api_get_results()
         elif action == 'sync_tags':
             return api_sync_tags()
+        elif action == 'get_total_score':
+            return api_get_total_score()
+        elif action == 'add_score':
+            return api_add_score()
         else:
             return jsonify({'error': f'Unknown action: {action}'})
     except Exception as e:
@@ -237,6 +241,67 @@ def api_sync_tags():
     cursor.close()
     conn.close()
     return jsonify({'message': f'Synced tags. {count} tag-links processed.'})
+
+
+# ── User Scores ──────────────────────────────────────────────────────────────
+
+def _ensure_user_scores_table(conn):
+    cursor = conn.cursor()
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS user_scores (
+            google_id VARCHAR(255) PRIMARY KEY,
+            email     VARCHAR(255),
+            name      VARCHAR(255),
+            total_score INT DEFAULT 0
+        )
+    """)
+    conn.commit()
+    cursor.close()
+
+def api_get_total_score():
+    google_id = request.args.get('google_id', '').strip()
+    if not google_id:
+        return jsonify({'total_score': 0})
+
+    conn = get_db()
+    _ensure_user_scores_table(conn)
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT total_score FROM user_scores WHERE google_id = %s", (google_id,))
+    row = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    return jsonify({'total_score': row['total_score'] if row else 0})
+
+def api_add_score():
+    data = request.get_json(silent=True) or {}
+    google_id = data.get('google_id', '').strip()
+    if not google_id:
+        return jsonify({'error': 'google_id required'}), 400
+
+    email = data.get('email', '')
+    name  = data.get('name', '')
+    score = int(data.get('score', 0))
+
+    conn = get_db()
+    _ensure_user_scores_table(conn)
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute(
+        """INSERT INTO user_scores (google_id, email, name, total_score)
+           VALUES (%s, %s, %s, %s)
+           ON DUPLICATE KEY UPDATE
+               email = VALUES(email),
+               name  = VALUES(name),
+               total_score = total_score + VALUES(total_score)""",
+        (google_id, email, name, score)
+    )
+    conn.commit()
+
+    cursor.execute("SELECT total_score FROM user_scores WHERE google_id = %s", (google_id,))
+    row = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    return jsonify({'total_score': row['total_score'] if row else score})
 
 
 # ── Serve static HTML files from root ─────────────────────────────────────────
