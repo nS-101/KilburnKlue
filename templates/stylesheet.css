@@ -1,3 +1,48 @@
+/* 1. Define default light mode variables */
+:root {
+    --bg-color: #ffffff;
+    --text-color: #333333;
+    --text-muted: #666666;
+    --panel-bg: #f4f4f4;
+    --btn-bg: #0056b3;
+    --btn-text: #ffffff;
+    --header-bg: #ffffff;
+    --border-color: #e0e0e0;
+}
+
+/* 2. Define dark mode variables (active when html tag has data-theme="dark") */
+[data-theme="dark"] {
+    --bg-color: #121212;
+    --text-color: #eaeaea;
+    --text-muted: #b0b0b0;
+    --panel-bg: #1e1e1e;
+    --btn-bg: #375a7f;
+    --btn-text: #ffffff;
+    --header-bg: #121212;
+    --border-color: #2a2f3a;
+}
+
+/* 3. Apply variables and add smooth transition animation */
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    transition: background-color 0.3s ease, color 0.3s ease; /* Smooth transition effect */
+}
+
+/* Below are your original styles, replace hardcoded colors with variables, for example: */
+.top-bar {
+    background-color: var(--header-bg);
+}
+
+.panel {
+    background-color: var(--panel-bg);
+}
+
+.btn, .nav-btn {
+    background-color: var(--btn-bg);
+    color: var(--btn-text);
+}
+
 /* Reset + base */
 * {
     margin: 0;
@@ -8,9 +53,13 @@
 
 /* Page background */
 body {
+    display: flex;
     min-height: 100vh;
-    background-color: #0f1115;
-    color: #eaeaea;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* Top bar */
@@ -19,7 +68,9 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 1.5rem 3rem;
-    background: linear-gradient(to right, #05070c, #0b1220);
+    background-color: var(--header-bg);
+    border-bottom: 1px solid var(--border-color); 
+    transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 h1 {
@@ -38,12 +89,13 @@ h1::after {
     margin-top: 0.5rem;
     background-color: #ff7a18;
     opacity: 0.85;
+    color: var(--text-color);
 }
 
 /* Main layout */
 .container {
     display: flex;
-    min-height: calc(100vh - 100px);
+    flex: 1;
 }
 
 /* Panels */
@@ -58,22 +110,24 @@ h1::after {
 }
 
 .left {
-    background-color: #141820;
+    background-color: var(--panel-bg);
 }
 
 .right {
-    background-color: #10141c;
+    background-color: var(--panel-bg);
 }
 
 h2 {
     font-size: 2rem;
-    color: #eaeaea;
+    color: var(--text-color);
+    transition: color 0.3s ease;
 }
 
 p {
-    color: #b0b0b0;
+    color: var(--text-muted);
     text-align: center;
     line-height: 1.6;
+    transition: color 0.3s ease;
 }
 
 /* Buttons */
@@ -884,6 +938,17 @@ p {
 }
 
 /* --- User dropdown menu --- */
+
+.total-score-badge {
+    padding: 0.45rem 0.9rem;
+    background: rgba(255, 122, 24, 0.15);
+    border: 1.5px solid #ff7a18;
+    border-radius: 20px;
+    color: #ff7a18;
+    font-weight: 600;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
 
 .user-menu {
     position: relative;

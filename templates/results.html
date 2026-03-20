@@ -4,13 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kilburn Klues - Results</title>
+    <script src="theme.js"></script>
     <link rel="stylesheet" href="stylesheet.css">
 </head>
 <body>
     <header class="top-bar">
         <h1>Kilburn Klues</h1>
         <div class="header-controls">
+            <button id="theme-toggle" class="nav-btn" onclick="toggleTheme()">🌙 Dark Mode</button>
+            <span id="user-name" class="user-name"></span>
             <a href="../index.html" class="nav-btn">Home</a>
+
+            <span id="total-score" class="total-score-badge"></span>
 
             <div class="user-menu">
                 <button id="user-menu-toggle" class="nav-btn user-menu-toggle" type="button">
@@ -70,6 +75,11 @@
                 } else {
                     msgEl.innerHTML = '<p class="try-again">Keep practicing! You\'ll get better!</p>';
                 }
+
+                /* Save score to user account if signed in */
+                if (score > 0 && typeof saveGameScore === 'function') {
+                    saveGameScore(score);
+                }
             } catch (err) {
                 console.error('Failed to load results:', err);
             }
@@ -83,5 +93,6 @@
 
         loadResults();
     </script>
+    <script src="../static/scores.js"></script>
 </body>
 </html>
