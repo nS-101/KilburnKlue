@@ -85,6 +85,27 @@
         </div>
     </div>
 
+    <section class="leaderboard-section" aria-labelledby="leaderboard-heading">
+        <h2 id="leaderboard-heading">Global Leaderboard</h2>
+        <p class="leaderboard-subtitle">Top 10 players by total score</p>
+
+        <div class="leaderboard-card">
+            <table class="leaderboard-table" aria-label="Top 10 players">
+                <thead>
+                    <tr>
+                        <th scope="col">Player</th>
+                        <th scope="col">Lifetime Score</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                    <tr>
+                        <td colspan="2" class="leaderboard-empty">Loading leaderboard...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
   <script>
     function decodeJwtPayload(token) {
         var base64Url = token.split('.')[1];

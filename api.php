@@ -53,6 +53,7 @@ switch ($action) {
     case 'sync_tags':        syncTags($conn);        break;
     case 'get_total_score': getTotalScore($conn);  break;
     case 'add_score':       addScore($conn);       break;
+    case 'get_leaderboard': getLeaderboard($conn); break;
     default:
         echo json_encode(['error' => 'Unknown action: ' . $action]);
 }
@@ -270,6 +271,12 @@ function ensureUserScoresTable($conn) {
             total_score INT DEFAULT 0
         )
     ");
+
+    // Supports fast ORDER BY total_score DESC LIMIT 10 leaderboard queries.
+    $idxResult = $conn->query("SHOW INDEX FROM user_scores WHERE Key_name = 'idx_user_scores_total_score'");
+    if ($idxResult && $idxResult->num_rows === 0) {
+        $conn->query('CREATE INDEX idx_user_scores_total_score ON user_scores (total_score)');
+    }
 }
 
 function getTotalScore($conn) {
@@ -318,4 +325,29 @@ function addScore($conn) {
     $stmt2->execute();
     $row = $stmt2->get_result()->fetch_assoc();
     echo json_encode(['total_score' => $row ? (int)$row['total_score'] : $score]);
+}
+
+function getLeaderboard($conn) {
+    ensureUserScoresTable($conn);
+
+    $result = $conn->query(
+        "SELECT
+            COALESCE(NULLIF(TRIM(name), ''), 'Anonymous') AS name,
+            total_score
+         FROM user_scores
+         ORDER BY total_score DESC, name ASC
+         LIMIT 10"
+    );
+
+    $leaderboard = [];
+    if ($result) {
+        while ($row = $result->fetch_assoc()) {
+            $leaderboard[] = [
+                'name' => $row['name'],
+                'total_score' => (int)$row['total_score']
+            ];
+        }
+    }
+
+    echo json_encode(['leaderboard' => $leaderboard]);
 }

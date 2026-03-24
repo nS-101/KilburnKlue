@@ -37,6 +37,53 @@
             });
     }
 
+    function loadLeaderboard() {
+        var body = document.getElementById('leaderboard-body');
+        if (!body) return;
+
+        fetch(apiBase + '?action=get_leaderboard')
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                var rows = (data && data.leaderboard) ? data.leaderboard : [];
+                body.innerHTML = '';
+
+                if (!rows.length) {
+                    var emptyRow = document.createElement('tr');
+                    var emptyCell = document.createElement('td');
+                    emptyCell.colSpan = 2;
+                    emptyCell.className = 'leaderboard-empty';
+                    emptyCell.textContent = 'No scores yet.';
+                    emptyRow.appendChild(emptyCell);
+                    body.appendChild(emptyRow);
+                    return;
+                }
+
+                rows.forEach(function (entry) {
+                    var tr = document.createElement('tr');
+
+                    var name = document.createElement('td');
+                    name.textContent = entry.name || 'Anonymous';
+
+                    var score = document.createElement('td');
+                    score.textContent = String(entry.total_score || 0);
+
+                    tr.appendChild(name);
+                    tr.appendChild(score);
+                    body.appendChild(tr);
+                });
+            })
+            .catch(function () {
+                body.innerHTML = '';
+                var errRow = document.createElement('tr');
+                var errCell = document.createElement('td');
+                errCell.colSpan = 2;
+                errCell.className = 'leaderboard-empty';
+                errCell.textContent = 'Leaderboard is currently unavailable.';
+                errRow.appendChild(errCell);
+                body.appendChild(errRow);
+            });
+    }
+
     /* Save points from a finished game, then refresh the badge */
     window.saveGameScore = function (score) {
         var user = getUser();
@@ -56,10 +103,12 @@
         .then(function (data) {
             var el = document.getElementById('total-score');
             if (el) el.textContent = '⭐ ' + (data.total_score || 0);
+            loadLeaderboard();
         })
         .catch(function (err) { console.error('saveGameScore:', err); });
     };
 
     /* Run on page load */
     loadTotalScore();
+    loadLeaderboard();
 })();

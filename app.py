@@ -62,6 +62,8 @@ def api_endpoint():
             return api_get_total_score()
         elif action == 'add_score':
             return api_add_score()
+        elif action == 'get_leaderboard':
+            return api_get_leaderboard()
         else:
             return jsonify({'error': f'Unknown action: {action}'})
     except Exception as e:
@@ -255,6 +257,10 @@ def _ensure_user_scores_table(conn):
             total_score INT DEFAULT 0
         )
     """)
+    # Supports fast leaderboard queries by total_score.
+    cursor.execute("SHOW INDEX FROM user_scores WHERE Key_name = 'idx_user_scores_total_score'")
+    if cursor.fetchone() is None:
+        cursor.execute("CREATE INDEX idx_user_scores_total_score ON user_scores (total_score)")
     conn.commit()
     cursor.close()
 
@@ -302,6 +308,26 @@ def api_add_score():
     cursor.close()
     conn.close()
     return jsonify({'total_score': row['total_score'] if row else score})
+
+
+def api_get_leaderboard():
+    conn = get_db()
+    _ensure_user_scores_table(conn)
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute(
+        """
+        SELECT
+            COALESCE(NULLIF(TRIM(name), ''), 'Anonymous') AS name,
+            total_score
+        FROM user_scores
+        ORDER BY total_score DESC, name ASC
+        LIMIT 10
+        """
+    )
+    rows = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return jsonify({'leaderboard': rows})
 
 
 # ── Serve static HTML files from root ─────────────────────────────────────────
