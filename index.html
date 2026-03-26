@@ -51,6 +51,7 @@
                 </button>
 
                 <div id="user-dropdown" class="user-dropdown hidden">
+                    <a href="templates/past_scores.html" id="past-scores-link" class="dropdown-item hidden">Past Scores</a>
                     <a href="templates/other_buildings.html" class="dropdown-item">Coming Soon</a>
                     <a href="#" id="auth-link" class="dropdown-item">Sign In</a>
                 </div>
@@ -156,9 +157,23 @@
 
         var userNameEl = document.getElementById('user-name');
         var authLink = document.getElementById('auth-link');
+        var signInBtn = document.getElementById('sign-in-btn');
+        var signOutBtn = document.getElementById('sign-out-btn');
+        var pastScoresLink = document.getElementById('past-scores-link');
 
         if (userNameEl) {
             userNameEl.textContent = user ? user.name : 'Account';
+        }
+
+        if (signInBtn) {
+            signInBtn.style.display = user ? 'none' : '';
+        }
+        if (signOutBtn) {
+            signOutBtn.style.display = 'none';
+        }
+
+        if (pastScoresLink) {
+            pastScoresLink.classList.toggle('hidden', !user);
         }
 
         if (authLink) {

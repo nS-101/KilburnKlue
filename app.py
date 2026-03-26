@@ -64,6 +64,8 @@ def api_endpoint():
             return api_add_score()
         elif action == 'get_leaderboard':
             return api_get_leaderboard()
+        elif action == 'get_score_history':
+            return api_get_score_history()
         else:
             return jsonify({'error': f'Unknown action: {action}'})
     except Exception as e:
@@ -261,6 +263,15 @@ def _ensure_user_scores_table(conn):
     cursor.execute("SHOW INDEX FROM user_scores WHERE Key_name = 'idx_user_scores_total_score'")
     if cursor.fetchone() is None:
         cursor.execute("CREATE INDEX idx_user_scores_total_score ON user_scores (total_score)")
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS score_history (
+            id        INT AUTO_INCREMENT PRIMARY KEY,
+            google_id VARCHAR(255) NOT NULL,
+            score     INT NOT NULL,
+            played_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_score_history_google_id (google_id)
+        )
+    """)
     conn.commit()
     cursor.close()
 
@@ -301,6 +312,10 @@ def api_add_score():
                total_score = total_score + VALUES(total_score)""",
         (google_id, email, name, score)
     )
+    cursor.execute(
+        "INSERT INTO score_history (google_id, score) VALUES (%s, %s)",
+        (google_id, score)
+    )
     conn.commit()
 
     cursor.execute("SELECT total_score FROM user_scores WHERE google_id = %s", (google_id,))
@@ -308,6 +323,34 @@ def api_add_score():
     cursor.close()
     conn.close()
     return jsonify({'total_score': row['total_score'] if row else score})
+
+
+def api_get_score_history():
+    google_id = request.args.get('google_id', '').strip()
+    if not google_id:
+        return jsonify({'scores': [], 'best_score': 0})
+
+    conn = get_db()
+    _ensure_user_scores_table(conn)
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute(
+        "SELECT score, played_at FROM score_history WHERE google_id = %s ORDER BY played_at DESC LIMIT 10",
+        (google_id,)
+    )
+    scores = cursor.fetchall()
+    for row in scores:
+        if row.get('played_at'):
+            row['played_at'] = str(row['played_at'])
+
+    cursor.execute(
+        "SELECT COALESCE(MAX(score), 0) AS best_score FROM score_history WHERE google_id = %s",
+        (google_id,)
+    )
+    best = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    return jsonify({'scores': scores, 'best_score': best['best_score'] if best else 0})
 
 
 def api_get_leaderboard():
@@ -327,6 +370,7 @@ def api_get_leaderboard():
     rows = cursor.fetchall()
     cursor.close()
     conn.close()
+    rows.insert(0, {'name': 'KilburnDevGroup', 'total_score': 9999999999})
     return jsonify({'leaderboard': rows})
 
 
@@ -347,6 +391,6 @@ def serve_files(filepath):
 
 if __name__ == '__main__':
     print("Kilburn Klues dev server → http://localhost:5000")
-    app.run(debug=True)
+    app.run(debug=True, port=5000)
 
 

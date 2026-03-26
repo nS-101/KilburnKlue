@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kilburn Klues - Past Scores</title>
+    <link rel="stylesheet" href="stylesheet.css">
+    <script src="theme.js"></script>
+</head>
+<body>
+    <header class="top-bar">
+        <h1>Kilburn Klues</h1>
+        <div class="header-controls">
+            <button id="theme-toggle" class="nav-btn" onclick="toggleTheme()">🌙 Dark Mode</button>
+            <span id="user-name" class="user-name"></span>
+            <a href="../index.html" class="nav-btn">Home</a>
+
+            <span id="total-score" class="total-score-badge"></span>
+
+            <div class="user-menu">
+                <button id="user-menu-toggle" class="nav-btn user-menu-toggle" type="button">
+                    <span id="user-name">Account</span>
+                    <span class="user-menu-arrow">▾</span>
+                </button>
+
+                <div id="user-dropdown" class="user-dropdown hidden">
+                    <a href="past_scores.html" id="past-scores-link" class="dropdown-item hidden">Past Scores</a>
+                    <a href="other_buildings.html" class="dropdown-item">Coming Soon</a>
+                    <a href="../index.html" id="auth-link" class="dropdown-item">Sign In</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="scores-history-container">
+        <section class="scores-hero">
+            <h2>Past Scores</h2>
+            <p>Your 10 most recent quiz scores appear below, with your best run pinned at the top.</p>
+        </section>
+
+        <section class="best-score-card">
+            <p class="best-score-label">Highest Ever Score</p>
+            <p class="best-score-value" id="best-score-value">-</p>
+        </section>
+
+        <section class="score-history-card">
+            <h3>Recent Games</h3>
+            <table class="score-history-table" aria-label="Past scores">
+                <thead>
+                    <tr>
+                        <th scope="col">Game</th>
+                        <th scope="col">Score</th>
+                        <th scope="col">Played</th>
+                    </tr>
+                </thead>
+                <tbody id="score-history-body">
+                    <tr>
+                        <td colspan="3" class="score-history-empty">Loading your past scores...</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p id="signed-out-note" class="signed-out-note hidden">
+                Sign in from the home page to view your score history.
+            </p>
+        </section>
+    </main>
+
+    <script>
+        function getCurrentUser() {
+            var storedUser = sessionStorage.getItem('kk_user');
+            return storedUser ? JSON.parse(storedUser) : null;
+        }
+
+        function formatPlayedAt(value) {
+            if (!value) return 'Unknown';
+            var parsed = new Date(value.replace(' ', 'T'));
+            if (isNaN(parsed.getTime())) return value;
+            return parsed.toLocaleString();
+        }
+
+        function renderEmptyState(message) {
+            var body = document.getElementById('score-history-body');
+            body.innerHTML = '';
+
+            var row = document.createElement('tr');
+            var cell = document.createElement('td');
+            cell.colSpan = 3;
+            cell.className = 'score-history-empty';
+            cell.textContent = message;
+            row.appendChild(cell);
+            body.appendChild(row);
+        }
+
+        async function loadScoreHistory(user) {
+            var note = document.getElementById('signed-out-note');
+            if (!user || !user.google_id) {
+                document.getElementById('best-score-value').textContent = '-';
+                renderEmptyState('No score history to show yet.');
+                note.classList.remove('hidden');
+                return;
+            }
+
+            note.classList.add('hidden');
+
+            try {
+                var res = await fetch('../api.php?action=get_score_history&google_id=' + encodeURIComponent(user.google_id));
+                var data = await res.json();
+                if (data && data.error) {
+                    throw new Error(data.error);
+                }
+                var scores = Array.isArray(data.scores) ? data.scores : [];
+                var body = document.getElementById('score-history-body');
+
+                document.getElementById('best-score-value').textContent = data.best_score || 0;
+                body.innerHTML = '';
+
+                if (!scores.length) {
+                    renderEmptyState('Play a few games and your recent scores will appear here.');
+                    return;
+                }
+
+                scores.forEach(function (entry, index) {
+                    var row = document.createElement('tr');
+
+                    var gameCell = document.createElement('td');
+                    gameCell.textContent = 'Game ' + (index + 1);
+
+                    var scoreCell = document.createElement('td');
+                    scoreCell.textContent = String(entry.score || 0);
+
+                    var playedCell = document.createElement('td');
+                    playedCell.textContent = formatPlayedAt(entry.played_at);
+
+                    row.appendChild(gameCell);
+                    row.appendChild(scoreCell);
+                    row.appendChild(playedCell);
+                    body.appendChild(row);
+                });
+            } catch (err) {
+                console.error('Failed to load score history:', err);
+                document.getElementById('best-score-value').textContent = '-';
+                renderEmptyState('Past scores are currently unavailable.');
+            }
+        }
+
+        var user = getCurrentUser();
+        var userNameEl = document.querySelector('.header-controls > #user-name');
+        var menuUserEl = document.querySelector('.user-menu #user-name');
+        var authLink = document.getElementById('auth-link');
+        var pastScoresLink = document.getElementById('past-scores-link');
+        var dropdown = document.getElementById('user-dropdown');
+        var toggle = document.getElementById('user-menu-toggle');
+        var userMenu = document.querySelector('.user-menu');
+
+        if (userNameEl) {
+            userNameEl.textContent = user ? user.name : 'Account';
+        }
+        if (menuUserEl) {
+            menuUserEl.textContent = user ? user.name : 'Account';
+        }
+        if (pastScoresLink) {
+            pastScoresLink.classList.toggle('hidden', !user);
+        }
+        if (authLink) {
+            if (user) {
+                authLink.textContent = 'Sign Out';
+                authLink.href = '../index.html';
+                authLink.addEventListener('click', function () {
+                    sessionStorage.removeItem('kk_user');
+                });
+            } else {
+                authLink.textContent = 'Sign In';
+                authLink.href = '../index.html';
+            }
+        }
+        if (toggle && dropdown) {
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                dropdown.classList.toggle('hidden');
+            });
+        }
+        document.addEventListener('click', function (e) {
+            if (userMenu && dropdown && !userMenu.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        loadScoreHistory(user);
+    </script>
+    <script src="../static/scores.js"></script>
+</body>
+</html>
