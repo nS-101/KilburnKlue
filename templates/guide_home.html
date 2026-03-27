@@ -1,122 +1,81 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kilburn Klues - Guide</title>
-    <link rel="stylesheet" href="stylesheet.css">
-    <script src="theme.js"></script>
+    <title>Kilburn Klues - Guide Home</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="kk.css">
+
+    <script src="https://accounts.google.com/gsi/client" async></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
 <body>
-    <header class="top-bar">
-        <h1>Kilburn Klues - Guide</h1>
-        <div class="header-controls">
-            <button id="theme-toggle" class="nav-btn" onclick="toggleTheme()">🌙 Dark Mode</button>
-            <span id="user-name" class="user-name"></span>
-            <a href="../index.html" class="nav-btn">Home</a>
-
-            <span id="total-score" class="total-score-badge"></span>
-
-            <div class="user-menu">
-                <button id="user-menu-toggle" class="nav-btn user-menu-toggle" type="button">
-                    <span id="user-name">Account</span>
-                    <span class="user-menu-arrow">▾</span>
+    <header class="nav">
+        <a class="nav-logo" href="../index.html">
+            <span class="nav-logo-dot"></span>
+            Kilburn Klues
+        </a>
+        <div class="nav-right">
+            <button id="theme-toggle" class="nav-btn theme-btn">🌙</button>
+            <span id="score-badge" class="score-badge" style="display:none;"></span>
+            <div class="user-menu" id="user-menu">
+                <button id="user-menu-toggle" class="nav-btn">
+                    Account <span style="opacity:0.5;">▾</span>
                 </button>
-
-                <div id="user-dropdown" class="user-dropdown hidden">
-                    <a href="other_buildings.html" class="dropdown-item">Coming Soon</a>
-                    <a href="../index.html" id="auth-link" class="dropdown-item">Sign In</a>
+                <div id="user-dropdown" class="user-dropdown" style="display:none;">
+                    <a class="dropdown-item" href="other_buildings.html">Coming Soon</a>
+                    <a class="dropdown-item" href="past_scores.html" id="past-scores-link" style="display:none;">Past Scores</a>
+                    <div class="dropdown-divider"></div>
+                    <button id="auth-btn" class="dropdown-item">Sign In</button>
                 </div>
             </div>
         </div>
     </header>
 
-    <main class="guide-home">
-        <section class="guide-hero">
-            <h2 id="guide-heading">Explore the Kilburn Building</h2>
-            <p id="guide-message">
-                Use the guide to browse images, discover locations, explore the history of the Kilburn Building,
-                and read about accessibility.
-            </p>
-        </section>
+    <div class="page-hero">
+        <div class="page-hero-inner">
+            <div class="page-eyebrow">Guide</div>
+            <h1 class="page-title">Explore Kilburn in Three Ways</h1>
+            <p class="page-sub">Browse photo clues, read the building story, or use accessibility-first routes and lift guidance.</p>
+        </div>
+    </div>
 
-        <section class="guide-options">
-            <a href="guide_imgs.html" class="guide-card">
-                <h3>Browse Images</h3>
-                <p>View the image collection and explore different locations around the building.</p>
+    <main class="page-main">
+        <section class="guide-hub-grid">
+            <a href="guide_imgs.html" class="guide-hub-card">
+                <div class="guide-hub-icon">🖼️</div>
+                <h2>Browse Images</h2>
+                <p>Explore mapped locations with filter, search, grid, and carousel views.</p>
+                <span class="guide-hub-cta">Open image guide</span>
             </a>
 
-            <a href="guide_history.html" class="guide-card">
-                <h3>Building History</h3>
-                <p>Learn more about the history, background, and significance of the Kilburn Building.</p>
+            <a href="guide_history.html" class="guide-hub-card">
+                <div class="guide-hub-icon">📚</div>
+                <h2>Building History</h2>
+                <p>See how the Kilburn Building fits into Manchester's wider computing heritage.</p>
+                <span class="guide-hub-cta">Read the history</span>
             </a>
 
-            <a href="accessbility_guide.html" class="guide-card">
-                <h3>Accessibility Guide</h3>
-                <p>Explore routes, entrances, lifts, and practical accessibility information for the building.</p>
+            <a href="accessbility_guide.html" class="guide-hub-card">
+                <div class="guide-hub-icon">♿</div>
+                <h2>Accessibility Guide</h2>
+                <p>Follow step-by-step routes, entrances, and lift options across floors.</p>
+                <span class="guide-hub-cta">View accessible routes</span>
             </a>
-        </section>
-
-        <section class="guide-preview">
-            <h2>What you can explore</h2>
-            <div class="preview-grid">
-                <div class="preview-box">
-                    <h3>Images of Key Locations</h3>
-                    <p>Browse photos from different parts of the building and become more familiar with the space.</p>
-                </div>
-
-                <div class="preview-box">
-                    <h3>Historic Information</h3>
-                    <p>Learn about the background of the Kilburn Building and its place in Manchester’s computing history.</p>
-                </div>
-
-                <div class="preview-box">
-                    <h3>Accessibility Support</h3>
-                    <p>Explore accessibility-focused information designed to make the building easier to understand and use.</p>
-                </div>
-            </div>
         </section>
     </main>
 
-    <script>
-        function getCurrentUser() {
-            const storedUser = sessionStorage.getItem('kk_user');
-            return storedUser ? JSON.parse(storedUser) : null;
-        }
+    <footer class="footer">
+        <span class="footer-brand">Kilburn Klues</span>
+        <span class="footer-text">X16 · The University of Manchester · 2025</span>
+    </footer>
 
-        const user = getCurrentUser();
-        const userNameEl = document.getElementById('user-name');
-        const authLink = document.getElementById('auth-link');
-        const dropdown = document.getElementById('user-dropdown');
-        const toggle = document.getElementById('user-menu-toggle');
-
-        if (user) {
-            userNameEl.textContent = user.name;
-            authLink.textContent = 'Sign Out';
-            authLink.href = '../index.html';
-            authLink.addEventListener('click', function () {
-                sessionStorage.removeItem('kk_user');
-            });
-
-            document.getElementById('guide-message').textContent =
-                `Welcome back, ${user.name}. Use the guide to browse images, discover locations, explore the history of the Kilburn Building, and read about accessibility.`;
-        } else {
-            userNameEl.textContent = 'Account';
-            authLink.textContent = 'Sign In';
-            authLink.href = '../index.html';
-        }
-
-        toggle.addEventListener('click', function (e) {
-            e.stopPropagation();
-            dropdown.classList.toggle('hidden');
-        });
-
-        document.addEventListener('click', function (e) {
-            if (!document.querySelector('.user-menu').contains(e.target)) {
-                dropdown.classList.add('hidden');
-            }
-        });
-    </script>
-<script src="../static/scores.js"></script>
+    <div id="react-modal-root"></div>
+    <script type="text/babel" src="nav.jsx"></script>
 </body>
 </html>

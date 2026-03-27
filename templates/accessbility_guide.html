@@ -1,28 +1,37 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kilburn Klues - Accessibility Guide</title>
     <link rel="stylesheet" href="stylesheet.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="kk.css">
+
+    <script src="https://accounts.google.com/gsi/client" async></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
 <body>
-    <header class="top-bar">
-        <h1>Kilburn Klues - Accessibility Guide</h1>
-        <div class="header-controls">
-            <a href="../index.html" class="nav-btn">Home</a>
-            <span id="total-score" class="total-score-badge"></span>
-
-            <div class="user-menu">
-                <button id="user-menu-toggle" class="nav-btn user-menu-toggle" type="button">
-                    <span id="user-name">Account</span>
-                    <span class="user-menu-arrow">▾</span>
+    <header class="nav">
+        <a class="nav-logo" href="../index.html">
+            <span class="nav-logo-dot"></span>
+            Kilburn Klues
+        </a>
+        <div class="nav-right">
+            <button id="theme-toggle" class="nav-btn theme-btn">🌙</button>
+            <span id="score-badge" class="score-badge" style="display:none;"></span>
+            <div class="user-menu" id="user-menu">
+                <button id="user-menu-toggle" class="nav-btn">
+                    Account <span style="opacity:0.5;">▾</span>
                 </button>
-
-
-                <div id="user-dropdown" class="user-dropdown hidden">
-                    <a href="other_buildings.html" class="dropdown-item">Coming Soon</a>
-                    <a href="../index.html" id="auth-link" class="dropdown-item">Sign In</a>
+                <div id="user-dropdown" class="user-dropdown" style="display:none;">
+                    <a class="dropdown-item" href="other_buildings.html">Coming Soon</a>
+                    <a class="dropdown-item" href="past_scores.html" id="past-scores-link" style="display:none;">Past Scores</a>
+                    <div class="dropdown-divider"></div>
+                    <button id="auth-btn" class="dropdown-item">Sign In</button>
                 </div>
             </div>
         </div>
@@ -419,52 +428,62 @@
         </section>
     </main>
 
+    <footer class="footer">
+        <span class="footer-brand">Kilburn Klues</span>
+        <span class="footer-text">X16 · The University of Manchester · 2025</span>
+    </footer>
 
+    <div id="access-image-modal" class="image-modal-overlay" style="display:none;" aria-hidden="true">
+        <button id="access-image-modal-close" class="image-modal-close" aria-label="Close expanded image">✕</button>
+        <img id="access-image-modal-img" class="image-modal-img" src="" alt="Expanded accessibility guide image">
+    </div>
+
+    <div id="react-modal-root"></div>
+    <script type="text/babel" src="nav.jsx"></script>
     <script>
-        function getCurrentUser() {
-            const storedUser = sessionStorage.getItem('kk_user');
-            return storedUser ? JSON.parse(storedUser) : null;
-        }
+        (function () {
+            var modal = document.getElementById('access-image-modal');
+            var modalImg = document.getElementById('access-image-modal-img');
+            var closeBtn = document.getElementById('access-image-modal-close');
 
+            function closeModal() {
+                modal.style.display = 'none';
+                modal.setAttribute('aria-hidden', 'true');
+                modalImg.src = '';
+                modalImg.alt = 'Expanded accessibility guide image';
+            }
 
-        const user = getCurrentUser();
-        const userNameEl = document.getElementById('user-name');
-        const authLink = document.getElementById('auth-link');
-        const dropdown = document.getElementById('user-dropdown');
-        const toggle = document.getElementById('user-menu-toggle');
+            function openModal(src, alt) {
+                modalImg.src = src;
+                modalImg.alt = alt || 'Expanded accessibility guide image';
+                modal.style.display = 'flex';
+                modal.setAttribute('aria-hidden', 'false');
+            }
 
+            document.querySelectorAll('.access-guide-page img').forEach(function (img) {
+                var src = (img.getAttribute('src') || '').trim();
+                if (!src) return;
 
-        if (user) {
-            userNameEl.textContent = user.name;
-            authLink.textContent = 'Sign Out';
-            authLink.href = '../index.html';
-            authLink.addEventListener('click', function () {
-                sessionStorage.removeItem('kk_user');
+                img.classList.add('zoomable-image');
+                img.addEventListener('click', function (e) {
+                    var anchor = img.closest('a');
+                    if (anchor) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }
+                    openModal(src, img.getAttribute('alt') || 'Expanded accessibility guide image');
+                });
             });
 
-
-            document.getElementById('guide-message').textContent =
-                `Welcome back, ${user.name}. Use this page to explain the clearest accessible routes through the Kilburn Building, including entrances, lift locations, and any route-specific guidance visitors should know.`;
-        } else {
-            userNameEl.textContent = 'Account';
-            authLink.textContent = 'Sign In';
-            authLink.href = '../index.html';
-        }
-
-
-        toggle.addEventListener('click', function (e) {
-            e.stopPropagation();
-            dropdown.classList.toggle('hidden');
-        });
-
-
-        document.addEventListener('click', function (e) {
-            if (!document.querySelector('.user-menu').contains(e.target)) {
-                dropdown.classList.add('hidden');
-            }
-        });
+            closeBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) closeModal();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && modal.style.display !== 'none') closeModal();
+            });
+        })();
     </script>
-<script src="../static/scores.js"></script>
 </body>
 </html>
 

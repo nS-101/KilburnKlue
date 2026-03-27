@@ -107,10 +107,20 @@ function guideTags($conn) {
  * ══════════════════════════════════════════════════════════════════════════════ */
 
 function startGame($conn) {
-    $result = $conn->query('SELECT id FROM quiz_questions');
+    $result = $conn->query('SELECT id, question_type, score FROM quiz_questions');
     $ids = [];
+    $maxById = [];
     while ($row = $result->fetch_assoc()) {
-        $ids[] = (int)$row['id'];
+        $qid = (int)$row['id'];
+        $ids[] = $qid;
+
+        $qType = isset($row['question_type']) ? $row['question_type'] : 'mcq';
+        if ($qType === 'map') {
+            $maxById[$qid] = $row['score'] ? (int)$row['score'] : 10;
+        } else {
+            // MCQ remains binary-scored in submitAnswer.
+            $maxById[$qid] = 1;
+        }
     }
 
     if (empty($ids)) {
@@ -122,6 +132,11 @@ function startGame($conn) {
     $_SESSION['question_ids']  = $ids;
     $_SESSION['current_index'] = 0;
     $_SESSION['score']         = 0;
+    $_SESSION['max_score']     = 0;
+
+    foreach ($ids as $qid) {
+        $_SESSION['max_score'] += isset($maxById[$qid]) ? (int)$maxById[$qid] : 1;
+    }
 
     sendCurrentQuestion($conn);
 }
@@ -249,10 +264,11 @@ function submitAnswer($conn) {
 
 function getResults() {
     $score = isset($_SESSION['score'])        ? $_SESSION['score']                    : 0;
-    $total = isset($_SESSION['question_ids']) ? count($_SESSION['question_ids'])      : 0;
+    $total = isset($_SESSION['max_score'])    ? (int)$_SESSION['max_score']
+        : (isset($_SESSION['question_ids']) ? count($_SESSION['question_ids']) : 0);
 
     /* Clear game state so the next visit starts fresh */
-    unset($_SESSION['question_ids'], $_SESSION['current_index'], $_SESSION['score']);
+    unset($_SESSION['question_ids'], $_SESSION['current_index'], $_SESSION['score'], $_SESSION['max_score']);
 
     echo json_encode(['score' => $score, 'total' => $total]);
 }

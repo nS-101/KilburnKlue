@@ -1,50 +1,64 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kilburn Klues - Past Scores</title>
-    <link rel="stylesheet" href="stylesheet.css">
-    <script src="theme.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="kk.css">
+
+    <script src="https://accounts.google.com/gsi/client" async></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
 <body>
-    <header class="top-bar">
-        <h1>Kilburn Klues</h1>
-        <div class="header-controls">
-            <button id="theme-toggle" class="nav-btn" onclick="toggleTheme()">🌙 Dark Mode</button>
-            <span id="user-name" class="user-name"></span>
-            <a href="../index.html" class="nav-btn">Home</a>
-
-            <span id="total-score" class="total-score-badge"></span>
-
-            <div class="user-menu">
-                <button id="user-menu-toggle" class="nav-btn user-menu-toggle" type="button">
-                    <span id="user-name">Account</span>
-                    <span class="user-menu-arrow">▾</span>
+    <header class="nav">
+        <a class="nav-logo" href="../index.html">
+            <span class="nav-logo-dot"></span>
+            Kilburn Klues
+        </a>
+        <div class="nav-right">
+            <button id="theme-toggle" class="nav-btn theme-btn">🌙</button>
+            <span id="score-badge" class="score-badge" style="display:none;"></span>
+            <div class="user-menu" id="user-menu">
+                <button id="user-menu-toggle" class="nav-btn">
+                    Account <span style="opacity:0.5;">▾</span>
                 </button>
-
-                <div id="user-dropdown" class="user-dropdown hidden">
-                    <a href="past_scores.html" id="past-scores-link" class="dropdown-item hidden">Past Scores</a>
-                    <a href="other_buildings.html" class="dropdown-item">Coming Soon</a>
-                    <a href="../index.html" id="auth-link" class="dropdown-item">Sign In</a>
+                <div id="user-dropdown" class="user-dropdown" style="display:none;">
+                    <a class="dropdown-item" href="other_buildings.html">Coming Soon</a>
+                    <a class="dropdown-item" href="past_scores.html" id="past-scores-link" style="display:none;">Past Scores</a>
+                    <div class="dropdown-divider"></div>
+                    <button id="auth-btn" class="dropdown-item">Sign In</button>
                 </div>
             </div>
         </div>
     </header>
 
-    <main class="scores-history-container">
-        <section class="scores-hero">
-            <h2>Past Scores</h2>
-            <p>Your 10 most recent quiz scores appear below, with your best run pinned at the top.</p>
+    <div class="page-hero">
+        <div class="page-hero-inner">
+            <div class="page-eyebrow">Progress</div>
+            <h1 class="page-title">Your Past Scores</h1>
+            <p class="page-sub">Track your best runs and recent games over time.</p>
+        </div>
+    </div>
+
+    <main class="page-main">
+        <section class="scores-summary-grid">
+            <div class="scores-summary-card">
+                <div class="scores-summary-label">Highest Ever Score</div>
+                <div class="scores-summary-value" id="best-score-value">-</div>
+            </div>
+            <div class="scores-summary-card">
+                <div class="scores-summary-label">Recent Games Shown</div>
+                <div class="scores-summary-value" id="recent-games-count">0</div>
+            </div>
         </section>
 
-        <section class="best-score-card">
-            <p class="best-score-label">Highest Ever Score</p>
-            <p class="best-score-value" id="best-score-value">-</p>
-        </section>
-
-        <section class="score-history-card">
-            <h3>Recent Games</h3>
+        <section class="scores-history-card">
+            <h2>Recent Games</h2>
             <table class="score-history-table" aria-label="Past scores">
                 <thead>
                     <tr>
@@ -59,11 +73,19 @@
                     </tr>
                 </tbody>
             </table>
-            <p id="signed-out-note" class="signed-out-note hidden">
+            <p id="signed-out-note" class="score-history-empty" style="display:none; margin-top:0.75rem;">
                 Sign in from the home page to view your score history.
             </p>
         </section>
     </main>
+
+    <footer class="footer">
+        <span class="footer-brand">Kilburn Klues</span>
+        <span class="footer-text">X16 · The University of Manchester · 2025</span>
+    </footer>
+
+    <div id="react-modal-root"></div>
+    <script type="text/babel" src="nav.jsx"></script>
 
     <script>
         function getCurrentUser() {
@@ -93,14 +115,17 @@
 
         async function loadScoreHistory(user) {
             var note = document.getElementById('signed-out-note');
+            var recentCount = document.getElementById('recent-games-count');
+
             if (!user || !user.google_id) {
                 document.getElementById('best-score-value').textContent = '-';
+                recentCount.textContent = '0';
                 renderEmptyState('No score history to show yet.');
-                note.classList.remove('hidden');
+                note.style.display = '';
                 return;
             }
 
-            note.classList.add('hidden');
+            note.style.display = 'none';
 
             try {
                 var res = await fetch('../api.php?action=get_score_history&google_id=' + encodeURIComponent(user.google_id));
@@ -108,10 +133,12 @@
                 if (data && data.error) {
                     throw new Error(data.error);
                 }
+
                 var scores = Array.isArray(data.scores) ? data.scores : [];
                 var body = document.getElementById('score-history-body');
 
                 document.getElementById('best-score-value').textContent = data.best_score || 0;
+                recentCount.textContent = String(scores.length);
                 body.innerHTML = '';
 
                 if (!scores.length) {
@@ -139,54 +166,12 @@
             } catch (err) {
                 console.error('Failed to load score history:', err);
                 document.getElementById('best-score-value').textContent = '-';
+                recentCount.textContent = '0';
                 renderEmptyState('Past scores are currently unavailable.');
             }
         }
 
-        var user = getCurrentUser();
-        var userNameEl = document.querySelector('.header-controls > #user-name');
-        var menuUserEl = document.querySelector('.user-menu #user-name');
-        var authLink = document.getElementById('auth-link');
-        var pastScoresLink = document.getElementById('past-scores-link');
-        var dropdown = document.getElementById('user-dropdown');
-        var toggle = document.getElementById('user-menu-toggle');
-        var userMenu = document.querySelector('.user-menu');
-
-        if (userNameEl) {
-            userNameEl.textContent = user ? user.name : 'Account';
-        }
-        if (menuUserEl) {
-            menuUserEl.textContent = user ? user.name : 'Account';
-        }
-        if (pastScoresLink) {
-            pastScoresLink.classList.toggle('hidden', !user);
-        }
-        if (authLink) {
-            if (user) {
-                authLink.textContent = 'Sign Out';
-                authLink.href = '../index.html';
-                authLink.addEventListener('click', function () {
-                    sessionStorage.removeItem('kk_user');
-                });
-            } else {
-                authLink.textContent = 'Sign In';
-                authLink.href = '../index.html';
-            }
-        }
-        if (toggle && dropdown) {
-            toggle.addEventListener('click', function (e) {
-                e.stopPropagation();
-                dropdown.classList.toggle('hidden');
-            });
-        }
-        document.addEventListener('click', function (e) {
-            if (userMenu && dropdown && !userMenu.contains(e.target)) {
-                dropdown.classList.add('hidden');
-            }
-        });
-
-        loadScoreHistory(user);
+        loadScoreHistory(getCurrentUser());
     </script>
-    <script src="../static/scores.js"></script>
 </body>
 </html>

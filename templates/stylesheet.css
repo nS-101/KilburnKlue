@@ -1,48 +1,3 @@
-/* 1. Define default light mode variables */
-:root {
-    --bg-color: #ffffff;
-    --text-color: #333333;
-    --text-muted: #666666;
-    --panel-bg: #f4f4f4;
-    --btn-bg: #0056b3;
-    --btn-text: #ffffff;
-    --header-bg: #ffffff;
-    --border-color: #e0e0e0;
-}
-
-/* 2. Define dark mode variables (active when html tag has data-theme="dark") */
-[data-theme="dark"] {
-    --bg-color: #121212;
-    --text-color: #eaeaea;
-    --text-muted: #b0b0b0;
-    --panel-bg: #1e1e1e;
-    --btn-bg: #375a7f;
-    --btn-text: #ffffff;
-    --header-bg: #121212;
-    --border-color: #2a2f3a;
-}
-
-/* 3. Apply variables and add smooth transition animation */
-body {
-    background-color: var(--bg-color);
-    color: var(--text-color);
-    transition: background-color 0.3s ease, color 0.3s ease; /* Smooth transition effect */
-}
-
-/* Below are your original styles, replace hardcoded colors with variables, for example: */
-.top-bar {
-    background-color: var(--header-bg);
-}
-
-.panel {
-    background-color: var(--panel-bg);
-}
-
-.btn, .nav-btn {
-    background-color: var(--btn-bg);
-    color: var(--btn-text);
-}
-
 /* Reset + base */
 * {
     margin: 0;
@@ -53,13 +8,9 @@ body {
 
 /* Page background */
 body {
-    display: flex;
     min-height: 100vh;
-    flex-direction: column;
-    min-height: 100vh;
-    background-color: var(--bg-color);
-    color: var(--text-color);
-    transition: background-color 0.3s ease, color 0.3s ease;
+    background-color: #0f1115;
+    color: #eaeaea;
 }
 
 /* Top bar */
@@ -68,9 +19,7 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 1.5rem 3rem;
-    background-color: var(--header-bg);
-    border-bottom: 1px solid var(--border-color); 
-    transition: background-color 0.3s ease, border-color 0.3s ease;
+    background: linear-gradient(to right, #05070c, #0b1220);
 }
 
 h1 {
@@ -89,13 +38,12 @@ h1::after {
     margin-top: 0.5rem;
     background-color: #ff7a18;
     opacity: 0.85;
-    color: var(--text-color);
 }
 
 /* Main layout */
 .container {
     display: flex;
-    flex: 1;
+    min-height: calc(100vh - 100px);
 }
 
 /* Panels */
@@ -110,24 +58,22 @@ h1::after {
 }
 
 .left {
-    background-color: var(--panel-bg);
+    background-color: #141820;
 }
 
 .right {
-    background-color: var(--panel-bg);
+    background-color: #10141c;
 }
 
 h2 {
     font-size: 2rem;
-    color: var(--text-color);
-    transition: color 0.3s ease;
+    color: #eaeaea;
 }
 
 p {
-    color: var(--text-muted);
+    color: #b0b0b0;
     text-align: center;
     line-height: 1.6;
-    transition: color 0.3s ease;
 }
 
 /* Buttons */
@@ -384,56 +330,6 @@ p {
     color: #000;
 }
 
-.leaderboard-section {
-    width: min(960px, 92%);
-    margin: 2.25rem auto 3rem;
-}
-
-.leaderboard-section h2 {
-    margin-bottom: 0.4rem;
-    text-align: center;
-}
-
-.leaderboard-subtitle {
-    margin-bottom: 1rem;
-    text-align: center;
-}
-
-.leaderboard-card {
-    border: 1px solid #2a2f3a;
-    border-radius: 14px;
-    overflow: hidden;
-    background: #141820;
-}
-
-.leaderboard-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.leaderboard-table th,
-.leaderboard-table td {
-    padding: 0.85rem 1rem;
-    text-align: left;
-    border-bottom: 1px solid #2a2f3a;
-}
-
-.leaderboard-table th {
-    font-size: 0.85rem;
-    letter-spacing: 0.04em;
-    color: #ffb884;
-    text-transform: uppercase;
-}
-
-.leaderboard-table tbody tr:last-child td {
-    border-bottom: none;
-}
-
-.leaderboard-empty {
-    color: #b0b0b0;
-    text-align: center;
-}
-
 /* Responsive */
 @media (max-width: 700px) {
     .container {
@@ -459,16 +355,6 @@ p {
     
     .results-actions {
         flex-direction: column;
-    }
-
-    .leaderboard-section {
-        margin-top: 1.5rem;
-    }
-
-    .leaderboard-table th,
-    .leaderboard-table td {
-        padding: 0.7rem 0.75rem;
-        font-size: 0.92rem;
     }
 }
 
@@ -1157,17 +1043,6 @@ p {
 
 /* --- User dropdown menu --- */
 
-.total-score-badge {
-    padding: 0.45rem 0.9rem;
-    background: rgba(255, 122, 24, 0.15);
-    border: 1.5px solid #ff7a18;
-    border-radius: 20px;
-    color: #ff7a18;
-    font-weight: 600;
-    font-size: 0.9rem;
-    white-space: nowrap;
-}
-
 .user-menu {
     position: relative;
 }
@@ -1210,144 +1085,4 @@ p {
 
 .hidden {
     display: none;
-}
-
-/* ── Past Scores Page ────────────────────────────────────────────────────── */
-
-.scores-history-container {
-    max-width: 700px;
-    margin: 0 auto;
-    padding: 2.5rem 1.5rem 4rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1.75rem;
-}
-
-.scores-hero {
-    text-align: center;
-}
-
-.scores-hero h2 {
-    font-size: 2rem;
-    margin-bottom: 0.5rem;
-}
-
-.scores-hero p {
-    font-size: 1rem;
-    color: var(--text-muted);
-    max-width: 480px;
-    margin: 0 auto;
-}
-
-.best-score-card {
-    background: var(--panel-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    padding: 2rem;
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-}
-
-.best-score-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: #ff7a18;
-    border-radius: 14px 14px 0 0;
-}
-
-.best-score-label {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #ffb884;
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-}
-
-.best-score-value {
-    font-size: 3.5rem;
-    font-weight: 700;
-    color: #ff7a18;
-    line-height: 1;
-}
-
-.score-history-card {
-    background: var(--panel-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    overflow: hidden;
-}
-
-.score-history-card h3 {
-    padding: 1.1rem 1.25rem 0;
-    font-size: 1rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #ffb884;
-    margin-bottom: 0;
-}
-
-.score-history-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 0.5rem;
-}
-
-.score-history-table th,
-.score-history-table td {
-    padding: 0.85rem 1.25rem;
-    text-align: left;
-    border-bottom: 1px solid var(--border-color);
-    font-size: 0.95rem;
-}
-
-.score-history-table th {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
-    font-weight: 600;
-}
-
-.score-history-table tbody tr:last-child td {
-    border-bottom: none;
-}
-
-.score-history-table tbody tr:hover {
-    background: rgba(255, 122, 24, 0.05);
-}
-
-.score-history-table tbody td:nth-child(2) {
-    color: #ff7a18;
-    font-weight: 700;
-    font-size: 1rem;
-}
-
-.score-history-empty {
-    text-align: center;
-    color: var(--text-muted);
-    padding: 2.5rem 1rem !important;
-    font-size: 0.95rem;
-}
-
-.signed-out-note {
-    padding: 1rem 1.25rem 1.5rem;
-    text-align: center;
-    font-size: 0.95rem;
-    color: var(--text-muted);
-}
-
-@media (max-width: 500px) {
-    .best-score-value {
-        font-size: 2.75rem;
-    }
-
-    .scores-history-container {
-        padding: 1.5rem 1rem 3rem;
-    }
 }

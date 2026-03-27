@@ -5,6 +5,31 @@
 
 const { useState, useEffect, useRef } = React;
 
+function preloadImage(url) {
+    return new Promise((resolve) => {
+        if (!url) {
+            resolve();
+            return;
+        }
+        const img = new Image();
+        img.onload = () => resolve();
+        img.onerror = () => resolve();
+        img.src = url;
+        if (img.decode) {
+            img.decode().then(resolve).catch(() => resolve());
+        }
+    });
+}
+
+async function warmQuestionAssets(question) {
+    if (!question) return;
+    const tasks = [preloadImage(`../static/images/${question.image_file}`)];
+    if (question.question_type === 'map' && question.floorplan_file) {
+        tasks.push(preloadImage(`../static/images/${question.floorplan_file}`));
+    }
+    await Promise.all(tasks);
+}
+
 function OptionBtn({ letter, text, state, onClick }) {
     const cls = [
         'option-btn',
@@ -229,6 +254,7 @@ function GameApp() {
                 window.location.href = 'results.html';
                 return;
             }
+            await warmQuestionAssets(data.question);
             setQuestionData(data);
             setAnswered(null);
             setCorrectAnswer(null);
@@ -254,6 +280,7 @@ function GameApp() {
                 if (nextData.game_over) {
                     window.location.href = 'results.html';
                 } else {
+                    await warmQuestionAssets(nextData.question);
                     setQuestionData(nextData);
                     setAnswered(null);
                     setCorrectAnswer(null);
