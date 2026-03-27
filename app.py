@@ -117,8 +117,18 @@ def api_guide_tags():
 def api_start_game():
     conn = get_db()
     cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT id FROM quiz_questions")
-    ids = [row['id'] for row in cursor.fetchall()]
+    cursor.execute("SELECT id, question_type, score FROM quiz_questions")
+    rows = cursor.fetchall()
+    ids = [row['id'] for row in rows]
+
+    max_score_total = 0
+    for row in rows:
+        if (row.get('question_type') or 'mcq') == 'map':
+            max_score_total += int(row['score']) if row.get('score') else 10
+        else:
+            # MCQ currently awards 1 point for correct answers.
+            max_score_total += 1
+
     cursor.close()
     conn.close()
 
@@ -129,6 +139,7 @@ def api_start_game():
     session['question_ids'] = ids
     session['current_index'] = 0
     session['score'] = 0
+    session['max_score_total'] = max_score_total
 
     return _send_current_question()
 
@@ -237,12 +248,14 @@ def api_submit_answer():
 
 def api_get_results():
     score = session.get('score', 0)
-    total = len(session.get('question_ids', []))
+    total_questions = len(session.get('question_ids', []))
+    total_points = session.get('max_score_total', total_questions)
     # Clear game state
     session.pop('question_ids', None)
     session.pop('current_index', None)
     session.pop('score', None)
-    return jsonify({'score': score, 'total': total})
+    session.pop('max_score_total', None)
+    return jsonify({'score': score, 'total': total_questions, 'total_points': total_points})
 
 def api_sync_tags():
     conn = get_db()

@@ -83,7 +83,7 @@ function ResultsApp() {
                 const res  = await fetch('../api.php?action=get_results');
                 const data = await res.json();
                 const s = data.score || 0;
-                const t = data.total || 0;
+                const t = data.total_points || data.total || 0;
                 setScore(s);
                 setTotal(t);
                 setStatus('done');
