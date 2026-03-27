@@ -1,90 +1,131 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kilburn Klues</title>
-    <link rel="stylesheet" href="templates/stylesheet.css">
-    <script src="templates/theme.js"></script>
-    <script>
-    /* Must be global and defined before GIS library loads */
-    function initGoogleSignIn() {
-        if (typeof google === 'undefined' || !google.accounts) return;
-        var el = document.querySelector('.g_id_signin');
-        if (!el) { setTimeout(initGoogleSignIn, 100); return; }
 
-        var CLIENT_ID = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-            ? '414005391283-o63ui3ti7j32medre5k4qfbkofbvcti3.apps.googleusercontent.com'
-            : '414005391283-kbg8ht1vi44mkaale2rst3v0l5ff6pj0.apps.googleusercontent.com';
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 
-        google.accounts.id.initialize({
-            client_id: CLIENT_ID,
-            callback: function (response) {
-                if (typeof handleCredentialResponse === 'function') handleCredentialResponse(response);
-            },
-            auto_select: false
-        });
-        google.accounts.id.renderButton(el, {
-            type: 'standard', size: 'large', theme: 'filled_black',
-            text: 'sign_in_with', shape: 'rectangular', logo_alignment: 'left'
-        });
-    }
-    </script>
-    <script src="https://accounts.google.com/gsi/client" async defer onload="initGoogleSignIn()"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="index.css">
+
+    <!-- Google Sign-In -->
+    <script src="https://accounts.google.com/gsi/client" async></script>
+
+    <!-- React + Babel via CDN (no npm / Node needed) -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
 <body>
-    <header class="top-bar">
-        <h1>Kilburn Klues</h1>
-        <div class="header-controls">
-            <button id="theme-toggle" class="nav-btn" onclick="toggleTheme()">🌙 Dark Mode</button>
-            <span id="user-name" class="user-name" style="display:none;"></span>
-            <button id="sign-in-btn" class="nav-btn" onclick="showLogin()">Sign In</button>
-            <button id="sign-out-btn" class="nav-btn" style="display:none;" onclick="signOut()">Sign Out</button>
-            <a href="index.html" class="nav-btn">Home</a>
 
-            <span id="total-score" class="total-score-badge"></span>
-
-            <div class="user-menu">
-                <button id="user-menu-toggle" class="nav-btn user-menu-toggle" type="button">
-                    <span id="user-name">Account</span>
-                    <span class="user-menu-arrow">▾</span>
+    <!-- ── Navigation ───────────────────────────────────────────────── -->
+    <header class="nav">
+        <a class="nav-logo" href="#">
+            <span class="nav-logo-dot"></span>
+            Kilburn Klues
+        </a>
+        <div class="nav-right">
+            <button id="theme-toggle" class="nav-btn theme-btn">🌙</button>
+            <span id="score-badge" class="score-badge" style="display:none;"></span>
+            <div class="user-menu" id="user-menu">
+                <button id="user-menu-toggle" class="nav-btn">
+                    Account <span style="opacity:0.5;">▾</span>
                 </button>
-
-                <div id="user-dropdown" class="user-dropdown hidden">
-                    <a href="templates/past_scores.html" id="past-scores-link" class="dropdown-item hidden">Past Scores</a>
-                    <a href="templates/other_buildings.html" class="dropdown-item">Coming Soon</a>
-                    <a href="#" id="auth-link" class="dropdown-item">Sign In</a>
+                <div id="user-dropdown" class="user-dropdown" style="display:none;">
+                    <a class="dropdown-item" href="templates/past_scores.html" id="past-scores-link" style="display:none;">Past Scores</a>
+                    <a class="dropdown-item" href="templates/other_buildings.html">Coming Soon</a>
+                    <div class="dropdown-divider"></div>
+                    <button id="auth-btn" class="dropdown-item">Sign In</button>
                 </div>
             </div>
         </div>
     </header>
-    <!-- Login overlay (dismissable) -->
-    <div id="login-overlay" class="login-overlay">
-        <div class="login-card">
-            <button class="login-close" onclick="dismissLogin()">&times;</button>
-            <h2>Welcome to Kilburn Klues</h2>
-            <p>Sign in with your Google account for the best experience.</p>
-            <div class="g_id_signin"></div>
+
+    <!-- ── Hero — full-bleed building photo with split panels ───────── -->
+    <section class="hero-split">
+
+        <!-- Background: Kilburn Building photo -->
+        <div class="hero-bg">
+            <img src="kilburn_building.jpg" alt="Kilburn Building" class="hero-bg-img">
+            <div class="hero-bg-overlay"></div>
+        </div>
+
+        <!-- Top centre: title over the photo -->
+        <div class="hero-title-wrap">
+            <div class="hero-eyebrow">
+                <span class="hero-eyebrow-dot"></span>
+                University of Manchester · CS Building
+            </div>
+            <h1 class="hero-title">
+                Lost? Here's a <span class="hero-title-accent">Kilburn Klue</span>
+            </h1>
+            <p class="hero-sub">
+                Explore the building, test your knowledge, and discover the history
+                behind Manchester's home of Computer Science.
+            </p>
+            <button id="hero-sign-in" class="btn-ghost">Sign In with Google</button>
+        </div>
+
+        <!-- Bottom: two choice panels -->
+        <div class="hero-panels">
+            <a class="hero-panel" href="templates/guide_imgs.html">
+                <div class="hero-panel-inner">
+                    <div class="hero-panel-icon">🖼️</div>
+                    <h2 class="hero-panel-title">Explore the Guide</h2>
+                    <p class="hero-panel-desc">
+                        Take your time to learn and ponder. Enjoy the history and intricacies
+                        of the Kilburn Building.
+                    </p>
+                    <span class="hero-panel-btn">Explore →</span>
+                </div>
+            </a>
+
+            <div class="hero-panel-divider"></div>
+
+            <a class="hero-panel" href="templates/game.html">
+                <div class="hero-panel-inner">
+                    <div class="hero-panel-icon">🧩</div>
+                    <h2 class="hero-panel-title">Test Your Luck</h2>
+                    <p class="hero-panel-desc">
+                        Do you have what it takes to take on our quiz?
+                        To answer our questions?
+                    </p>
+                    <span class="hero-panel-btn">Start Game →</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- ── Stats strip ───────────────────────────────────────────────── -->
+    <div class="stats-strip">
+        <div class="stat-item">
+            <div class="stat-num">20+</div>
+            <div class="stat-label">Photo locations</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num">1948</div>
+            <div class="stat-label">Year Baby ran</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num">10+</div>
+            <div class="stat-label">Questions</div>
         </div>
     </div>
 
-    <div class="container">
-        <div class="panel left">
-            <h2>Explore the Guide</h2>
-            <p>Take your time to learn and ponder.<br>
-            Enjoy the history and intricacies<br>
-            of the Kilburn Building.</p>
-            <a href="templates/guide_home.html" class="btn">Explore</a>
-        </div>
+    
+    <!-- ── Footer ───────────────────────────────────────────────────── -->
+    <footer class="footer">
+        <span class="footer-brand">Kilburn Klues</span>
+        <span class="footer-text">X16 · The University of Manchester · 2025</span>
+    </footer>
 
-        <div class="panel right">
-            <h2>Test Your Luck</h2>
-            <p>Do you have what it takes...<br>
-            To take on our quiz?<br>
-            To answer our questions?</p>
-            <a href="templates/game.html" class="btn">Start Game</a>
-        </div>
-    </div>
+    <!-- ── React: nav island + scroll animations ─────────────────────── -->
+    <div id="react-modal-root"></div>
+    <script type="text/babel" src="index.jsx"></script>
 
     <section class="leaderboard-section" aria-labelledby="leaderboard-heading">
         <h2 id="leaderboard-heading">Global Leaderboard</h2>
@@ -106,134 +147,6 @@
             </table>
         </div>
     </section>
-
-  <script>
-    function decodeJwtPayload(token) {
-        var base64Url = token.split('.')[1];
-        var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        return JSON.parse(atob(base64));
-    }
-
-    function getCurrentUser() {
-        var storedUser = sessionStorage.getItem('kk_user');
-        return storedUser ? JSON.parse(storedUser) : null;
-    }
-
-    function handleCredentialResponse(response) {
-        var payload = decodeJwtPayload(response.credential);
-
-        sessionStorage.setItem('kk_user', JSON.stringify({
-            name: payload.name,
-            email: payload.email,
-            picture: payload.picture,
-            google_id: payload.sub
-        }));
-
-        dismissLogin();
-        updateHeader();
-    }
-
-    function dismissLogin() {
-        var overlay = document.getElementById('login-overlay');
-        if (overlay) {
-            overlay.style.display = 'none';
-        }
-    }
-
-    function showLogin() {
-        var overlay = document.getElementById('login-overlay');
-        if (overlay) {
-            overlay.style.display = '';
-        }
-    }
-
-    function signOut() {
-        sessionStorage.removeItem('kk_user');
-        window.location.reload();
-    }
-
-    function updateHeader() {
-        var user = getCurrentUser();
-
-        var userNameEl = document.getElementById('user-name');
-        var authLink = document.getElementById('auth-link');
-        var signInBtn = document.getElementById('sign-in-btn');
-        var signOutBtn = document.getElementById('sign-out-btn');
-        var pastScoresLink = document.getElementById('past-scores-link');
-
-        if (userNameEl) {
-            userNameEl.textContent = user ? user.name : 'Account';
-        }
-
-        if (signInBtn) {
-            signInBtn.style.display = user ? 'none' : '';
-        }
-        if (signOutBtn) {
-            signOutBtn.style.display = 'none';
-        }
-
-        if (pastScoresLink) {
-            pastScoresLink.classList.toggle('hidden', !user);
-        }
-
-        if (authLink) {
-            if (user) {
-                authLink.textContent = 'Sign Out';
-                authLink.href = '#';
-                authLink.onclick = function (e) {
-                    e.preventDefault();
-                    signOut();
-                };
-            } else {
-                authLink.textContent = 'Sign In';
-                authLink.href = '#';
-                authLink.onclick = function (e) {
-                    e.preventDefault();
-                    showLogin();
-                    closeDropdown();
-                };
-            }
-        }
-    }
-
-    function toggleDropdown(e) {
-        if (e) {
-            e.stopPropagation();
-        }
-
-        var dropdown = document.getElementById('user-dropdown');
-        if (dropdown) {
-            dropdown.classList.toggle('hidden');
-        }
-    }
-
-    function closeDropdown() {
-        var dropdown = document.getElementById('user-dropdown');
-        if (dropdown) {
-            dropdown.classList.add('hidden');
-        }
-    }
-    document.addEventListener('click', function (e) {
-        var userMenu = document.querySelector('.user-menu');
-        var dropdown = document.getElementById('user-dropdown');
-
-        if (userMenu && dropdown && !userMenu.contains(e.target)) {
-            dropdown.classList.add('hidden');
-        }
-    });
-
-    var toggleBtn = document.getElementById('user-menu-toggle');
-    if (toggleBtn) {
-        toggleBtn.addEventListener('click', toggleDropdown);
-    }
-
-    /* If already logged in, hide overlay and update header */
-    if (sessionStorage.getItem('kk_user')) {
-        dismissLogin();
-    }
-
-    updateHeader();
-</script>
 <script src="static/scores.js"></script>
 </body>
 </html>
