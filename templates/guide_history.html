@@ -1,232 +1,139 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kilburn Klues - Building History</title>
-    <link rel="stylesheet" href="stylesheet.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="kk.css">
+
+    <script src="https://accounts.google.com/gsi/client" async></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
 <body>
-    <header class="top-bar">
-        <h1>Kilburn Klues - Building History</h1>
-        <div class="header-controls">
-            <a href="../index.html" class="nav-btn">Home</a>
-
-            <div class="user-menu">
-                <button id="user-menu-toggle" class="nav-btn user-menu-toggle" type="button">
-                    <span id="user-name">Account</span>
-                    <span class="user-menu-arrow">▾</span>
+    <header class="nav">
+        <a class="nav-logo" href="../index.html">
+            <span class="nav-logo-dot"></span>
+            Kilburn Klues
+        </a>
+        <div class="nav-right">
+            <button id="theme-toggle" class="nav-btn theme-btn">🌙</button>
+            <span id="score-badge" class="score-badge" style="display:none;"></span>
+            <div class="user-menu" id="user-menu">
+                <button id="user-menu-toggle" class="nav-btn">
+                    Account <span style="opacity:0.5;">▾</span>
                 </button>
-
-                <div id="user-dropdown" class="user-dropdown hidden">
-                    <a href="other_buildings.html" class="dropdown-item">Coming Soon</a>
-                    <a href="../index.html" id="auth-link" class="dropdown-item">Sign In</a>
+                <div id="user-dropdown" class="user-dropdown" style="display:none;">
+                    <a class="dropdown-item" href="other_buildings.html">Coming Soon</a>
+                    <a class="dropdown-item" href="past_scores.html" id="past-scores-link" style="display:none;">Past Scores</a>
+                    <div class="dropdown-divider"></div>
+                    <button id="auth-btn" class="dropdown-item">Sign In</button>
                 </div>
             </div>
         </div>
     </header>
 
-    <main class="guide-home history-page">
-        <section class="guide-hero">
-            <h2 id="guide-heading">Brick, Brains, and Beginnings</h2>
-            <p id="guide-message">
-                The Kilburn Building is more than a place to attend lectures and labs.
-                It sits within one of the most important stories in modern computing,
-                linking today’s students to some of Manchester’s most influential breakthroughs.
-            </p>
-        </section>
+    <div class="page-hero">
+        <div class="page-hero-inner">
+            <div class="page-eyebrow">Building Story</div>
+            <h1 class="page-title">How Kilburn Became a Landmark in Computing</h1>
+            <p class="page-sub">From the Manchester Baby to today’s Computer Science students, this timeline follows the people and milestones behind the building’s name.</p>
+        </div>
+    </div>
 
-        <article class="history-article">
-            <section class="history-section">
-                <figure class="history-figure">
-                    <div class="history-image-placeholder">
-                        Suggested image: Exterior view of the Kilburn Building on Oxford Road
-                    </div>
-                    <figcaption>
-                        A modern view of the Kilburn Building works well here as an opening image.
-                    </figcaption>
+    <main class="page-main history-main">
+        <article class="history-timeline">
+            <section class="history-row">
+                <figure class="history-media">
+                    <img src="../static/hist_imgs/modern_kilburn.jpg" alt="Modern view of the Kilburn Building">
+                    <figcaption>The Kilburn Building remains the home of Computer Science at Manchester.</figcaption>
                 </figure>
-
-                <h2>A building with more to say than it first lets on</h2>
-                <p>
-                    At first glance, the Kilburn Building can seem practical, serious, and quietly busy:
-                    a place of lecture theatres, labs, deadlines, and people moving with purpose.
-                    But the deeper story is much richer than that. This building carries the name of
-                    Tom Kilburn, one of the pioneers behind the world’s first stored-program computer,
-                    and it stands within Manchester’s long computing tradition. :contentReference[oaicite:3]{index=3}
-                </p>
-                <p>
-                    That gives the building a particular kind of character. It is not a museum and it
-                    does not try to look dramatic. Instead, its significance comes from what it represents:
-                    the continuation of a history that helped shape modern computing.
-                </p>
+                <div class="history-copy">
+                    <div class="history-kicker">Present Day</div>
+                    <h2>A building with deep roots</h2>
+                    <p>The Kilburn Building can feel practical and busy day-to-day, but it sits in one of the most important stories in modern computing. Its name links current students to the work that helped define what computers became.</p>
+                    <p>Rather than being a museum piece, Kilburn is a working academic space that continues that history through teaching, research, and innovation.</p>
+                </div>
             </section>
 
-            <section class="history-section">
-                <figure class="history-figure history-figure-right">
-                    <div class="history-image-placeholder">
-                        Suggested image: Tom Kilburn, F. C. Williams, or the Manchester Baby
-                    </div>
-                    <figcaption>
-                        An archive photo of the Baby or of Tom Kilburn and F. C. Williams would fit naturally here.
-                    </figcaption>
+            <section class="history-row history-row-reverse">
+                <figure class="history-media">
+                    <img src="../static/hist_imgs/baby.jpeg" alt="The Manchester Baby computer">
+                    <figcaption>In 1948, the Manchester Baby ran the first successful stored program.</figcaption>
                 </figure>
-
-                <h2>Where Manchester changed computing</h2>
-                <p>
-                    The story really begins in post-war Manchester. On 21 June 1948, the
-                    Small-Scale Experimental Machine, better known as the <em>Baby</em>, ran the world’s
-                    first successful stored program at The University of Manchester. It was designed
-                    and built by F. C. Williams and Tom Kilburn, and it marked a turning point in the
-                    development of modern computing. :contentReference[oaicite:4]{index=4}
-                </p>
-                <p>
-                    That moment was not just a technical curiosity. It helped establish Manchester as
-                    one of the key places where the modern computer took shape. The Baby was followed by
-                    a wider family of influential Manchester machines, including the Manchester Mark 1
-                    and Atlas, showing that this was not a single flash of brilliance but part of a
-                    broader culture of invention. :contentReference[oaicite:5]{index=5}
-                </p>
+                <div class="history-copy">
+                    <div class="history-kicker">1948</div>
+                    <h2>Where modern computing turned a corner</h2>
+                    <p>On 21 June 1948, Manchester’s Small-Scale Experimental Machine, known as the Baby, executed the world’s first successful stored program. The machine was developed by F. C. Williams, Tom Kilburn, and colleagues at the University.</p>
+                    <p>This was more than a one-off success. It helped establish Manchester as a core site in the development of modern computer architecture.</p>
+                </div>
             </section>
 
-            <section class="history-section">
-                <figure class="history-figure">
-                    <div class="history-image-placeholder">
-                        Suggested image: Alan Turing in Manchester or an early Computing Machines Laboratory photograph
-                    </div>
-                    <figcaption>
-                        A historical image of Alan Turing adds another strong link to Manchester’s computing heritage.
-                    </figcaption>
+            <section class="history-row">
+                <figure class="history-media">
+                    <img src="../static/hist_imgs/turing.jpg" alt="Alan Turing during his years in Manchester">
+                    <figcaption>Alan Turing worked in Manchester from 1948 to 1954.</figcaption>
                 </figure>
-
-                <h2>The Turing connection</h2>
-                <p>
-                    Manchester’s computing history is also tied to Alan Turing, who served as Deputy Director
-                    of the University’s Computing Machines Laboratory from 1948 to 1954. His years in Manchester
-                    add another layer to the atmosphere surrounding the Kilburn Building today. Even if the building
-                    itself came later, it belongs to the same wider story: one of experimentation, theory, and
-                    technological ambition. :contentReference[oaicite:6]{index=6}
-                </p>
-                <p>
-                    It is this blend of people, ideas, and machines that gives the history its personality.
-                    The Kilburn Building is not important because it is old for the sake of being old;
-                    it matters because of the world-changing work that surrounds its name and setting.
-                </p>
+                <div class="history-copy">
+                    <div class="history-kicker">1948-1954</div>
+                    <h2>The Turing years in Manchester</h2>
+                    <p>Alan Turing served as Deputy Director of the University’s Computing Machines Laboratory. His time in Manchester added major theoretical and practical momentum to a fast-growing computing culture.</p>
+                    <p>That same culture shaped the environment from which the department and, later, the Kilburn Building emerged.</p>
+                </div>
             </section>
 
-            <section class="history-section">
-                <figure class="history-figure history-figure-left">
-                    <div class="history-image-placeholder">
-                        Suggested image: Early department photographs, students, or a historic campus shot
-                    </div>
-                    <figcaption>
-                        A photo of early Computer Science teaching or department life would work well here.
-                    </figcaption>
+            <section class="history-row history-row-reverse">
+                <figure class="history-media">
+                    <img src="../static/hist_imgs/historical_students.jpg" alt="Early Computer Science students and teaching spaces">
+                    <figcaption>Computer Science became a formal discipline in Manchester in the 1960s.</figcaption>
                 </figure>
-
-                <h2>From pioneering research to a real department</h2>
-                <p>
-                    In 1964, Manchester formally founded its Department of Computer Science, with Tom Kilburn
-                    becoming the first Professor of Computer Science and Head of Department. The department then
-                    welcomed its first undergraduate intake in October 1965. That was a major milestone, not only
-                    for Manchester but for the academic development of computer science in the UK. :contentReference[oaicite:7]{index=7}
-                </p>
-                <p>
-                    Suddenly, what had begun as advanced pioneering work in computing machinery was also becoming
-                    something students could study as a discipline in its own right. The story shifts here from
-                    invention alone to education, from machines to people, and from breakthrough moments to a
-                    growing academic community.
-                </p>
+                <div class="history-copy">
+                    <div class="history-kicker">1964-1965</div>
+                    <h2>From research breakthrough to full department</h2>
+                    <p>Manchester formally founded its Department of Computer Science in 1964, with Tom Kilburn as the first Head of Department and Professor of Computer Science. The first undergraduate cohort followed in 1965.</p>
+                    <p>That moment marked a shift from pioneering machine development into long-term academic education at scale.</p>
+                </div>
             </section>
 
-            <section class="history-section">
-                <figure class="history-figure history-figure-right">
-                    <div class="history-image-placeholder">
-                        Suggested image: Artist’s impression of the Kilburn Building, building sign, or 1970s campus image
-                    </div>
-                    <figcaption>
-                        A building sign or older campus image would help bridge the early computing story to the building itself.
-                    </figcaption>
+            <section class="history-row">
+                <figure class="history-media">
+                    <img src="../static/hist_imgs/early_kilburn.jpeg" alt="Historic photo of the Kilburn Building">
+                    <figcaption>The department moved into the purpose-built Kilburn Building in 1972.</figcaption>
                 </figure>
-
-                <h2>The Kilburn Building arrives</h2>
-                <p>
-                    In 1972, the department moved into the purpose-built Kilburn Building, named after Tom Kilburn.
-                    The move reflected how far computer science at Manchester had come. This was no longer a small,
-                    experimental corner of the University. It had become substantial enough to need a dedicated home,
-                    and the building embodied that maturity. :contentReference[oaicite:8]{index=8}
-                </p>
-                <p>
-                    There is something fitting about that. A discipline born from bold experimentation was now housed
-                    in a permanent academic space, but it still carried the name of one of the people who had helped
-                    make the whole field possible in the first place.
-                </p>
+                <div class="history-copy">
+                    <div class="history-kicker">1972</div>
+                    <h2>The Kilburn Building opens</h2>
+                    <p>When the department moved into its purpose-built home in 1972, the name Kilburn reflected both the individual and the era of invention he helped lead.</p>
+                    <p>It represented a field that had moved from experimental beginnings to a mature, permanent academic presence.</p>
+                </div>
             </section>
 
-            <section class="history-section">
-                <figure class="history-figure">
-                    <div class="history-image-placeholder">
-                        Suggested image: Present-day students, labs, or interior spaces in Kilburn
-                    </div>
-                    <figcaption>
-                        Ending with a present-day image helps connect Manchester’s computing past with its current students.
-                    </figcaption>
+            <section class="history-row history-row-reverse">
+                <figure class="history-media">
+                    <img src="../static/hist_imgs/historical_campus.png" alt="Historic University of Manchester campus view">
+                    <figcaption>Manchester’s computing heritage connects past breakthroughs to today’s students.</figcaption>
                 </figure>
-
-                <h2>Why the building still matters</h2>
-                <p>
-                    Today, the Kilburn Building remains home to Computer Science at Manchester. That continuity matters.
-                    It means the building is not simply a monument to past achievement; it is part of an ongoing story.
-                    Students still walk through a space that reflects one of the most important origins of modern computing,
-                    even if most of that history sits quietly beneath the surface. :contentReference[oaicite:9]{index=9}
-                </p>
-                <p>
-                    That is perhaps what gives the Kilburn Building its strongest personality. It does not need to announce
-                    its importance loudly. Its history is carried in the name, in the department it houses, and in the long
-                    line of ideas that run from the Baby to the present day. Once you know that, the building feels different.
-                    It stops being just another academic block and starts to feel like part of the living history of computing.
-                </p>
+                <div class="history-copy">
+                    <div class="history-kicker">Then to Now</div>
+                    <h2>Why the story still matters</h2>
+                    <p>Students in Kilburn today work in a building that sits directly on top of this legacy. The history is not distant: it informs the identity of the department and the ambition of its teaching and research culture.</p>
+                    <p>Knowing that context changes how the space feels. It becomes more than a location for classes; it becomes part of living computing history.</p>
+                </div>
             </section>
         </article>
-
-        <section class="guide-preview">
-            <h2>Suggested images to include</h2>
-            <div class="preview-grid">
-                <div class="preview-box">
-                    <h3>Opening Image</h3>
-                    <p>
-                        Use a strong exterior photo of the Kilburn Building to establish the page visually.
-                    </p>
-                </div>
-
-                <div class="preview-box">
-                    <h3>Historic Computing Image</h3>
-                    <p>
-                        Add the Baby computer, Tom Kilburn, or F. C. Williams to anchor the article in real history.
-                    </p>
-                </div>
-
-                <div class="preview-box">
-                    <h3>Past to Present</h3>
-                    <p>
-                        Finish with a modern interior or student-focused image to connect heritage with the building today.
-                    </p>
-                </div>
-            </div>
-        </section>
     </main>
 
-<script>
-    const storedUser = sessionStorage.getItem('kk_user');
+    <footer class="footer">
+        <span class="footer-brand">Kilburn Klues</span>
+        <span class="footer-text">X16 · The University of Manchester · 2025</span>
+    </footer>
 
-    if (storedUser) {
-        const user = JSON.parse(storedUser);
-
-        document.getElementById('user-name').textContent = user.name;
-        document.getElementById('guide-message').textContent =
-            `Welcome back, ${user.name}. This page explores how the Kilburn Building connects today’s department with Manchester’s wider computing history.`;
-    }
-</script>
+    <div id="react-modal-root"></div>
+    <script type="text/babel" src="nav.jsx"></script>
 </body>
 </html>
 

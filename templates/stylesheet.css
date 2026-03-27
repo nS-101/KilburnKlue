@@ -3,14 +3,14 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: system-ui, sans-serif;
+    font-family: inherit;
 }
 
 /* Page background */
 body {
     min-height: 100vh;
-    background-color: #0f1115;
-    color: #eaeaea;
+    background-color: var(--bg);
+    color: var(--text);
 }
 
 /* Top bar */
@@ -67,11 +67,11 @@ h1::after {
 
 h2 {
     font-size: 2rem;
-    color: #eaeaea;
+    color: var(--text);
 }
 
 p {
-    color: #b0b0b0;
+    color: var(--text-2);
     text-align: center;
     line-height: 1.6;
 }
@@ -672,8 +672,8 @@ p {
     text-decoration: none;
     padding: 1.5rem;
     border-radius: 14px;
-    background: #2f3b45;
-    color: #f5f5f5;
+    background: var(--bg-card);
+    color: var(--text);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -711,8 +711,8 @@ p {
 .preview-box {
     padding: 1.5rem;
     border-radius: 14px;
-    background: #2f3b45;
-    color: #f5f5f5;
+    background: var(--bg-card);
+    color: var(--text);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
@@ -819,9 +819,9 @@ p {
     display: inline-block;
     margin-bottom: 0.85rem;
     padding: 0.45rem 0.8rem;
-    border: 1px solid rgba(255, 122, 24, 0.45);
+    border: 1px solid var(--accent);
     border-radius: 999px;
-    color: #ffb06f;
+    color: var(--accent);
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -840,8 +840,8 @@ p {
     flex-direction: column;
     overflow: hidden;
     text-decoration: none;
-    background: #2f3b45;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
     border-radius: 16px;
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
@@ -850,11 +850,11 @@ p {
 .route-overview-card:hover {
     transform: translateY(-4px);
     box-shadow: 0 16px 30px rgba(0, 0, 0, 0.22);
-    border-color: rgba(255, 122, 24, 0.28);
+    border-color: var(--accent);
 }
 
 .route-overview-image {
-    background: #141820;
+    background: var(--bg-card2);
     padding: 0.85rem;
 }
 
@@ -864,7 +864,7 @@ p {
     object-fit: contain;
     display: block;
     border-radius: 12px;
-    background: #0f1115;
+    background: var(--bg);
 }
 
 .route-overview-content {
@@ -874,7 +874,7 @@ p {
 .route-chip {
     display: inline-block;
     margin-bottom: 0.7rem;
-    color: #ffb06f;
+    color: var(--accent);
     font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -883,13 +883,13 @@ p {
 
 .route-overview-content h3 {
     margin-bottom: 0.65rem;
-    color: #f5f5f5;
+    color: var(--text);
     font-size: 1.25rem;
 }
 
 .route-overview-content p {
     text-align: left;
-    color: #d7d7d7;
+    color: var(--text-2);
     margin: 0;
 }
 
@@ -908,7 +908,7 @@ p {
 .route-section-label {
     display: inline-block;
     margin-bottom: 0.65rem;
-    color: #ffb06f;
+    color: var(--accent);
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -931,8 +931,8 @@ p {
     display: flex;
     flex-direction: column;
     min-height: 100%;
-    background: #141820;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
     border-radius: 14px;
     overflow: hidden;
 }
@@ -940,8 +940,8 @@ p {
 .route-step-image,
 .reference-image {
     padding: 0.8rem;
-    background: #10141c;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: var(--bg-card2);
+    border-bottom: 1px solid var(--border);
 }
 
 .route-step-image img,
@@ -951,7 +951,7 @@ p {
     object-fit: contain;
     display: block;
     border-radius: 10px;
-    background: #0f1115;
+    background: var(--bg);
 }
 
 .route-step-content,
@@ -973,14 +973,14 @@ p {
     width: 2rem;
     height: 2rem;
     border-radius: 999px;
-    background: #ff7a18;
-    color: #000;
+    background: var(--accent);
+    color: var(--bg);
     font-weight: 800;
     font-size: 0.95rem;
 }
 
 .route-step-tag {
-    color: #ffb06f;
+    color: var(--accent);
     font-size: 0.76rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -990,7 +990,7 @@ p {
 .route-step-content h3,
 .reference-content h3 {
     margin-bottom: 0.6rem;
-    color: #f5f5f5;
+    color: var(--text);
     font-size: 1.08rem;
 }
 
@@ -998,7 +998,7 @@ p {
 .reference-content p {
     margin: 0;
     text-align: left;
-    color: #d7d7d7;
+    color: var(--text-2);
     line-height: 1.65;
 }
 
