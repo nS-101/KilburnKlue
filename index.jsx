@@ -20,7 +20,7 @@ function GoogleSignInModal({ onClose, onSuccess }) {
         function renderButton() {
             if (!window.google || !btnRef.current) return;
             window.google.accounts.id.initialize({
-                client_id: '414005391283-o63ui3ti7j32medre5k4qfbkofbvcti3.apps.googleusercontent.com',
+                client_id: '414005391283-kbg8ht1vi44mkaale2rst3v0l5ff6pj0.apps.googleusercontent.com',
                 callback: (response) => {
                     const payload  = JSON.parse(atob(response.credential.split('.')[1]));
                     const userData = {
