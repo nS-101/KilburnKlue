@@ -34,6 +34,12 @@
     </header>
 
     <div class="filter-bar" style="text-align: center; padding: 20px;">
+        <input 
+        type="text" 
+        id="search-input" 
+        placeholder="Search images by name..." 
+        oninput="searchImages(this.value)"
+        style="padding: 8px 12px; margin-right: 16px; border-radius: 6px; border: 1px solid #ccc; font-size: 1rem;">
         <label for="tag-filter">Filter by Category (Floor/Difficulty):</label>
         <select id="tag-filter" onchange="filterByTag(this.value)">
             <option value="">All Images</option>
@@ -190,6 +196,47 @@
                 showCarousel(currentCarousel);
             }
         }
+        
+        function searchImages(query) {
+    var container = document.getElementById('grid-container');
+    container.innerHTML = '';
+    var q = query.toLowerCase();
+    var filtered = images.filter(function (img) {
+        return img.desc.toLowerCase().includes(q);
+    });
+    if (filtered.length === 0) {
+        container.innerHTML = '<p style="text-align:center;padding:2rem;">No images found.</p>';
+        return;
+    }
+    filtered.forEach(function (img, i) {
+        var item = document.createElement('div');
+        item.className = 'item';
+        item.innerHTML =
+            '<a href="#search-img-' + i + '">' +
+                '<img src="' + img.url + '" alt="Quiz Image">' +
+            '</a>' +
+            '<div class="carousel-caption">' +
+                '<div class="description">' + img.desc + '</div>' +
+                '<div class="carousel-tags">' +
+                    '<span class="carousel-tag tag-floor">Floor ' + img.floor + '</span>' +
+                    '<span class="carousel-tag tag-difficulty">' + img.diff + '</span>' +
+                '</div>' +
+            '</div>';
+        container.appendChild(item);
+
+        var overlay = document.createElement('div');
+        overlay.id = 'search-img-' + i;
+        overlay.className = 'lightbox-overlay';
+        overlay.innerHTML =
+            '<a href="#" class="close-area"></a>' +
+            '<div class="lightbox-content">' +
+                '<img src="' + img.url + '">' +
+                '<a href="#" class="close-button">&times;</a>' +
+            '</div>';
+        container.appendChild(overlay);
+    });
+}
+
 
         function filterByTag(tag) {
             currentTag = tag;
