@@ -120,7 +120,7 @@ function MapQuestion({ question, onSubmit, mapResult, disabled }) {
     );
 }
 
-function QuestionCard({ data, onMcqAnswer, onMapAnswer, answered, correctAnswer, mapResult, submitting }) {
+function QuestionCard({ data, onMcqAnswer, onMapAnswer, answered, correctAnswer, mapResult, submitting, liveScore }) {
     const { question: q, current_index, total, score } = data;
     const [imgReady, setImgReady] = useState(false);
 
@@ -138,6 +138,8 @@ function QuestionCard({ data, onMcqAnswer, onMapAnswer, answered, correctAnswer,
     const pct = total > 0 ? ((current_index + 1) / total) * 100 : 0;
     const isMap = q.question_type === 'map';
 
+    const displayedScore = liveScore ?? score;
+
     return (
         <>
             <div className="game-meta">
@@ -145,7 +147,7 @@ function QuestionCard({ data, onMcqAnswer, onMapAnswer, answered, correctAnswer,
                     Question <strong>{current_index + 1}</strong> of <strong>{total}</strong>
                 </span>
                 <span className="game-score-label">
-                    Score <strong>{score}</strong>
+                    Score <strong>{displayedScore}</strong>
                 </span>
             </div>
 
@@ -230,6 +232,7 @@ function ErrorScreen({ message }) {
 function GameApp() {
     const [status, setStatus] = useState('loading');
     const [questionData, setQuestionData] = useState(null);
+    const [liveScore, setLiveScore] = useState(0);
     const [answered, setAnswered] = useState(null);
     const [correctAnswer, setCorrectAnswer] = useState(null);
     const [mapResult, setMapResult] = useState(null);
@@ -256,6 +259,7 @@ function GameApp() {
             }
             await warmQuestionAssets(data.question);
             setQuestionData(data);
+            setLiveScore(data.score || 0);
             setAnswered(null);
             setCorrectAnswer(null);
             setMapResult(null);
@@ -282,6 +286,7 @@ function GameApp() {
                 } else {
                     await warmQuestionAssets(nextData.question);
                     setQuestionData(nextData);
+                    setLiveScore(nextData.score || 0);
                     setAnswered(null);
                     setCorrectAnswer(null);
                     setMapResult(null);
@@ -308,7 +313,8 @@ function GameApp() {
             });
             const data = await res.json();
 
-            setQuestionData(prev => ({ ...prev, score: data.score }));
+            setLiveScore(data.score || 0);
+            setQuestionData(prev => prev ? ({ ...prev, score: data.score || 0 }) : prev);
 
             if (data.question_type === 'map') {
                 setAnswered('map');
@@ -338,6 +344,7 @@ function GameApp() {
             correctAnswer={correctAnswer}
             mapResult={mapResult}
             submitting={submitting.current}
+            liveScore={liveScore}
         />
     );
 }
