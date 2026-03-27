@@ -14,6 +14,18 @@
     --border:    rgba(26,24,20,0.10);
     --border-2:  rgba(26,24,20,0.18);
     --shadow:    rgba(26,24,20,0.06);
+    --glass-btn-text: rgba(26,24,20,0.82);
+    --glass-btn-bg: rgba(255,255,255,0.58);
+    --glass-btn-border: rgba(255,255,255,0.85);
+    --glass-btn-hover-bg: rgba(255,255,255,0.78);
+    --glass-btn-hover-border: rgba(255,255,255,0.98);
+    --ghost-btn-text: rgba(255,255,255,0.92);
+    --ghost-btn-bg-hover: rgba(255,255,255,0.32);
+    --ghost-btn-border: rgba(255,255,255,0.78);
+    --ghost-btn-border-hover: rgba(255,255,255,0.95);
+    --panel-glass-bg: rgba(255,255,255,0.20);
+    --panel-glass-hover: rgba(255,255,255,0.30);
+    --panel-glass-divider: rgba(255,255,255,0.48);
     --font-head: 'Syne', sans-serif;
     --font-body: 'DM Sans', sans-serif;
     --radius:    16px;
@@ -33,6 +45,18 @@
     --border:    rgba(240,237,230,0.08);
     --border-2:  rgba(240,237,230,0.14);
     --shadow:    rgba(0,0,0,0.3);
+    --glass-btn-text: rgba(255,255,255,0.9);
+    --glass-btn-bg: rgba(255,255,255,0.10);
+    --glass-btn-border: rgba(255,255,255,0.30);
+    --glass-btn-hover-bg: rgba(255,255,255,0.20);
+    --glass-btn-hover-border: rgba(255,255,255,0.50);
+    --ghost-btn-text: rgba(255,255,255,0.75);
+    --ghost-btn-bg-hover: rgba(255,255,255,0.08);
+    --ghost-btn-border: rgba(255,255,255,0.35);
+    --ghost-btn-border-hover: rgba(255,255,255,0.65);
+    --panel-glass-bg: rgba(10,8,6,0.30);
+    --panel-glass-hover: rgba(200,75,31,0.18);
+    --panel-glass-divider: rgba(255,255,255,0.15);
 }
 
 html { scroll-behavior: smooth; }
@@ -96,9 +120,9 @@ body {
     font-family: var(--font-body);
     font-size: 0.875rem;
     font-weight: 500;
-    color: rgba(255,255,255,0.9);
-    background: rgba(255,255,255,0.1);
-    border: 1px solid rgba(255,255,255,0.3);
+    color: var(--glass-btn-text);
+    background: var(--glass-btn-bg);
+    border: 1px solid var(--glass-btn-border);
     border-radius: 8px;
     padding: 6px 14px;
     cursor: pointer;
@@ -111,8 +135,8 @@ body {
     backdrop-filter: blur(4px);
 }
 .nav-btn:hover {
-    background: rgba(255,255,255,0.2);
-    border-color: rgba(255,255,255,0.5);
+    background: var(--glass-btn-hover-bg);
+    border-color: var(--glass-btn-hover-border);
     transform: translateY(-1px);
 }
 /* Once scrolled — buttons switch to the normal styled look */
@@ -284,9 +308,9 @@ body {
     font-family: var(--font-body);
     font-size: 0.9rem;
     font-weight: 500;
-    color: rgba(255,255,255,0.75);
+    color: var(--ghost-btn-text);
     background: transparent;
-    border: 1px solid rgba(255,255,255,0.35);
+    border: 1px solid var(--ghost-btn-border);
     border-radius: 8px;
     padding: 8px 20px;
     cursor: pointer;
@@ -294,9 +318,9 @@ body {
     backdrop-filter: blur(4px);
 }
 .btn-ghost:hover {
-    color: #fff;
-    border-color: rgba(255,255,255,0.65);
-    background: rgba(255,255,255,0.08);
+    color: var(--ghost-btn-text);
+    border-color: var(--ghost-btn-border-hover);
+    background: var(--ghost-btn-bg-hover);
 }
 
 /* Two choice panels at the bottom of the hero */
@@ -317,10 +341,10 @@ body {
     justify-content: center;
     transition: background 0.25s ease;
     cursor: pointer;
-    background: rgba(10,8,6,0.3);
+    background: var(--panel-glass-bg);
     backdrop-filter: blur(8px);
 }
-.hero-panel:hover { background: rgba(200,75,31,0.18); }
+.hero-panel:hover { background: var(--panel-glass-hover); }
 
 .hero-panel-inner {
     display: flex;
@@ -379,7 +403,7 @@ body {
 /* Vertical divider between the two panels */
 .hero-panel-divider {
     width: 1px;
-    background: rgba(255,255,255,0.15);
+    background: var(--panel-glass-divider);
     flex-shrink: 0;
 }
 
