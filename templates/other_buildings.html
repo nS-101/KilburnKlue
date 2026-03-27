@@ -1,144 +1,131 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Building Guides - Coming Soon</title>
-    <link rel="stylesheet" href="stylesheet.css">
+    <title>Kilburn Klues - Coming Soon</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="kk.css">
+
+    <!-- Google Sign-In -->
+    <script src="https://accounts.google.com/gsi/client" async></script>
+
+    <!-- React + Babel via CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
 <body>
-    <header class="top-bar">
-        <h1>Building Guides - Coming Soon</h1>
-        <div class="header-controls">
-            <a href="../index.html" class="nav-btn">Home</a>
 
-            <span id="total-score" class="total-score-badge"></span>
-
-            <div class="user-menu">
-                <button id="user-menu-toggle" class="nav-btn user-menu-toggle" type="button">
-                    <span id="user-name">Account</span>
-                    <span class="user-menu-arrow">▾</span>
+    <!-- ── Navigation ───────────────────────────────────────────────── -->
+    <header class="nav">
+        <a class="nav-logo" href="../index.html">
+            <span class="nav-logo-dot"></span>
+            Kilburn Klues
+        </a>
+        <div class="nav-right">
+            <button id="theme-toggle" class="nav-btn theme-btn">🌙</button>
+            <span id="score-badge" class="score-badge" style="display:none;"></span>
+            <div class="user-menu" id="user-menu">
+                <button id="user-menu-toggle" class="nav-btn">
+                    Account <span style="opacity:0.5;">▾</span>
                 </button>
-
-                <div id="user-dropdown" class="user-dropdown hidden">
-                    <a href="other_buildings.html" class="dropdown-item">Coming Soon</a>
-                    <a href="../index.html" id="auth-link" class="dropdown-item">Sign In</a>
+                <div id="user-dropdown" class="user-dropdown" style="display:none;">
+                    <a class="dropdown-item" href="other_buildings.html">Coming Soon</a>
+                    <div class="dropdown-divider"></div>
+                    <button id="auth-btn" class="dropdown-item">Sign In</button>
                 </div>
             </div>
         </div>
     </header>
 
-    <main class="guide-home coming-soon-page">
-        <section class="guide-hero">
-            <h2 id="guide-heading">More building guides are on the way</h2>
-            <p id="guide-message">
-                Explore the next set of navigation and discovery apps being developed to help users
-                find their way around university buildings with more confidence.
+    <!-- ── Page hero ─────────────────────────────────────────────────── -->
+    <div class="page-hero">
+        <div class="page-hero-inner">
+            <div class="page-eyebrow">Coming Soon</div>
+            <h1 class="page-title">More building guides on the way</h1>
+            <p class="page-sub">
+                Explore the next set of navigation and discovery apps being developed to help
+                users find their way around university buildings with more confidence.
             </p>
-        </section>
+        </div>
+    </div>
 
-        <section class="coming-guides-grid">
-            <article class="guide-card coming-card">
-                <div class="coming-card-image">
-                    <img src="../static/buildings/nancy.jpg" alt="Nancy Rothwell Building">
-                    <span class="coming-badge">Coming Soon</span>
-                </div>
-                <div class="coming-card-content">
-                    <h3>Rothwell Routes</h3>
-                    <p>A guide for exploring the Nancy Rothwell Building and getting your bearings more easily.</p>
-                </div>
-            </article>
+    <!-- ── Building cards ───────────────────────────────────────────── -->
+    <main class="page-main">
+        <div class="buildings-grid">
 
-            <article class="guide-card coming-card">
-                <div class="coming-card-image">
-                    <img src="../static/buildings/gilbert.jpg" alt="Alan Gilbert Building">
-                    <span class="coming-badge">Coming Soon</span>
-                </div>
-                <div class="coming-card-content">
-                    <h3>Gilbert Guide</h3>
-                    <p>A building guide for the Alan Gilbert building, designed to support wayfinding and recognition.</p>
-                </div>
-            </article>
-
-            <article class="guide-card coming-card">
-                <div class="coming-card-image">
-                    <img src="../static/buildings/simon.jpg" alt="Simon Building">
-                    <span class="coming-badge">Coming Soon</span>
-                </div>
-                <div class="coming-card-content">
-                    <h3>Simon Secrets</h3>
-                    <p>A new Simon Building companion to help users discover locations and navigate the space.</p>
-                </div>
-            </article>
-
-            <article class="guide-card coming-card">
-                <div class="coming-card-image">
-                    <img src="../static/buildings/roscoe.jpg" alt="Roscoe Building">
-                    <span class="coming-badge">Coming Soon</span>
-                </div>
-                <div class="coming-card-content">
-                    <h3>Roscoe Radar</h3>
-                    <p>A visual and location-based guide to help users explore the Roscoe Building more effectively.</p>
-                </div>
-            </article>
-
-            <article class="guide-card coming-card">
-                <div class="coming-card-image">
-                    <img src="../static/buildings/whitworth.jpg" alt="Whitworth Building">
-                    <span class="coming-badge">Coming Soon</span>
-                </div>
-                <div class="coming-card-content">
-                    <h3>Whitworth Wayfinder</h3>
-                    <p>A guide focused on helping users navigate and familiarise themselves with the Whitworth Building.</p>
-                </div>
-            </article>
-
-            <article class="guide-card coming-card">
-                <div class="coming-card-image">
-                    <img src="../static/buildings/armitage.jpg" alt="Armitage Building">
-                    <span class="coming-badge">Coming Soon</span>
-                </div>
-                <div class="coming-card-content">
-                    <h3>Armitage Atlas</h3>
-                    <p>A navigation-focused guide to support exploration and orientation inside the Armitage Building.</p>
-                </div>
-            </article>
-        </section>
-
-        <section class="guide-preview">
-            <h2>What these guides will offer</h2>
-            <div class="preview-grid">
-                <div class="preview-box">
-                    <h3>Building Images</h3>
-                    <p>Browse photos of important locations to become more familiar with each building layout.</p>
-                </div>
-
-                <div class="preview-box">
-                    <h3>Wayfinding Support</h3>
-                    <p>Use visual references and guide content to make finding rooms and routes easier.</p>
-                </div>
-
-                <div class="preview-box">
-                    <h3>Building Insight</h3>
-                    <p>Learn more about the spaces, their structure, and what users can expect inside them.</p>
+            <div class="building-card">
+                <img class="building-card-img" src="../static/buildings/nancy.jpg" alt="Nancy Rothwell Building">
+                <div class="building-card-body">
+                    <span class="building-card-badge">Coming Soon</span>
+                    <div class="building-card-title">Rothwell Routes</div>
+                    <p class="building-card-desc">A guide for exploring the Nancy Rothwell Building and getting your bearings more easily.</p>
                 </div>
             </div>
-        </section>
+
+            <div class="building-card">
+                <img class="building-card-img" src="../static/buildings/gilbert.jpg" alt="Alan Gilbert Building">
+                <div class="building-card-body">
+                    <span class="building-card-badge">Coming Soon</span>
+                    <div class="building-card-title">Gilbert Guide</div>
+                    <p class="building-card-desc">A building guide for the Alan Gilbert Building, designed to support wayfinding and recognition.</p>
+                </div>
+            </div>
+
+            <div class="building-card">
+                <img class="building-card-img" src="../static/buildings/simon.jpg" alt="Simon Building">
+                <div class="building-card-body">
+                    <span class="building-card-badge">Coming Soon</span>
+                    <div class="building-card-title">Simon Secrets</div>
+                    <p class="building-card-desc">A new Simon Building companion to help users discover locations and navigate the space.</p>
+                </div>
+            </div>
+
+            <div class="building-card">
+                <img class="building-card-img" src="../static/buildings/roscoe.jpg" alt="Roscoe Building">
+                <div class="building-card-body">
+                    <span class="building-card-badge">Coming Soon</span>
+                    <div class="building-card-title">Roscoe Radar</div>
+                    <p class="building-card-desc">A visual and location-based guide to help users explore the Roscoe Building more effectively.</p>
+                </div>
+            </div>
+
+            <div class="building-card">
+                <img class="building-card-img" src="../static/buildings/whitworth.jpg" alt="Whitworth Building">
+                <div class="building-card-body">
+                    <span class="building-card-badge">Coming Soon</span>
+                    <div class="building-card-title">Whitworth Wayfinder</div>
+                    <p class="building-card-desc">A guide focused on helping users navigate and familiarise themselves with the Whitworth Building.</p>
+                </div>
+            </div>
+
+            <div class="building-card">
+                <img class="building-card-img" src="../static/buildings/armitage.jpg" alt="Armitage Building">
+                <div class="building-card-body">
+                    <span class="building-card-badge">Coming Soon</span>
+                    <div class="building-card-title">Armitage Atlas</div>
+                    <p class="building-card-desc">A navigation-focused guide to support exploration and orientation inside the Armitage Building.</p>
+                </div>
+            </div>
+
+        </div>
     </main>
 
-<script>
-    const storedUser = sessionStorage.getItem('kk_user');
+    <!-- ── Footer ───────────────────────────────────────────────────── -->
+    <footer class="footer">
+        <span class="footer-brand">Kilburn Klues</span>
+        <span class="footer-text">X16 · The University of Manchester · 2025</span>
+    </footer>
 
-    if (storedUser) {
-        const user = JSON.parse(storedUser);
+    <!-- ── React: nav island only ────────────────────────────────────── -->
+    <div id="react-modal-root"></div>
+    <script type="text/babel" src="nav.jsx"></script>
 
-        document.getElementById('user-name').textContent = user.name;
-        document.getElementById('guide-message').textContent =
-            `Welcome back, ${user.name}. More building guides are currently in development and will be available soon.`;
-    }
-</script>
-<script src="../static/scores.js"></script>
 </body>
 </html>
-
-
