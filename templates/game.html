@@ -6,6 +6,44 @@
     <title>Kilburn Klues - Game</title>
     <link rel="stylesheet" href="stylesheet.css">
     <script src="theme.js"></script>
+    <style>
+        #map-container { display: none; }
+        #floorplan-wrapper {
+            position: relative;
+            display: inline-block;
+            cursor: crosshair;
+            user-select: none;
+            max-width: 100%;
+        }
+        #floorplan-img {
+            display: block;
+            max-width: 100%;
+            border-radius: 8px;
+            border: 2px solid #ccc;
+        }
+        .fp-pin {
+            position: absolute;
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px solid #fff;
+            box-shadow: 0 0 4px rgba(0,0,0,0.7);
+            pointer-events: none;
+        }
+        #fp-guess-pin   { background: #e74c3c; }
+        #fp-correct-pin { background: #2ecc71; display: none; }
+        #map-hint { text-align: center; margin: 8px 0 4px; font-size: 0.95em; color: #555; }
+        #submit-map-btn {
+            display: block; margin: 6px auto 0;
+            padding: 10px 32px; font-size: 1em;
+            background: #4CAF50; color: #fff;
+            border: none; border-radius: 6px; cursor: pointer;
+        }
+        #submit-map-btn:disabled { background: #aaa; cursor: not-allowed; }
+        .map-result-correct { color: #2a7a2a; font-weight: bold; }
+        .map-result-close   { color: #e07b00; font-weight: bold; }
+        .map-result-far     { color: #c0392b; font-weight: bold; }
+    </style>
 </head>
 <body>
     <header class="top-bar">
@@ -64,10 +102,39 @@
                     <span class="option-text" id="option-d"></span>
                 </button>
             </div>
+
+            <div id="map-container">
+                <div id="floorplan-wrapper">
+                    <img id="floorplan-img" src="" alt="Floor plan" draggable="false" />
+                    <div class="fp-pin" id="fp-guess-pin"   style="display:none"></div>
+                    <div class="fp-pin" id="fp-correct-pin" style="display:none"></div>
+                </div>
+                <p id="map-hint">Click on the floor plan to mark your answer.</p>
+                <button id="submit-map-btn" disabled onclick="submitMapAnswer()">Submit Guess</button>
+            </div>
         </div>
     </div>
 
    <script>
+    /* ── Floor-plan click state ───────────────────────────────────────── */
+    var guessX = null, guessY = null;  // percentage (0–100) of image size
+
+    (function attachFloorplanClick() {
+        var wrapper = document.getElementById('floorplan-wrapper');
+        wrapper.addEventListener('click', function (e) {
+            var rect = wrapper.getBoundingClientRect();
+            guessX = (e.clientX - rect.left)  / rect.width  * 100;
+            guessY = (e.clientY - rect.top)   / rect.height * 100;
+
+            var pin = document.getElementById('fp-guess-pin');
+            pin.style.left    = guessX + '%';
+            pin.style.top     = guessY + '%';
+            pin.style.display = 'block';
+
+            document.getElementById('submit-map-btn').disabled = false;
+        });
+    })();
+
     /* ── Initialise a new game via the PHP API ────────────────────────── */
     async function init() {
         try {
@@ -91,24 +158,41 @@
 
     /* ── Render the current question on the page ──────────────────────── */
     function displayQuestion(data) {
-        const q = data.question;
+        const q     = data.question;
+        const isMap = (q.question_type === 'map');
+
         document.getElementById('progress').textContent =
             'Question ' + (data.current_index + 1) + ' / ' + data.total;
         document.getElementById('score-display').textContent = 'Score: ' + data.score;
         document.getElementById('question-image').src = '../static/images/' + q.image_file;
         document.getElementById('question-text').textContent = q.question;
-        document.getElementById('option-a').textContent = q.option_a;
-        document.getElementById('option-b').textContent = q.option_b;
-        document.getElementById('option-c').textContent = q.option_c;
-        document.getElementById('option-d').textContent = q.option_d;
 
-        document.querySelectorAll('.option-btn').forEach(function (btn) {
-            btn.disabled = false;
-            btn.classList.remove('correct', 'incorrect', 'disabled');
-        });
+        document.getElementById('options-container').style.display = isMap ? 'none' : '';
+        document.getElementById('map-container').style.display     = isMap ? 'block' : 'none';
+
+        if (isMap) {
+            // Top image = location photo; floor plan = separate floorplan_file
+            document.getElementById('floorplan-img').src = '../static/images/' + q.floorplan_file;
+            document.getElementById('map-hint').textContent = 'Click on the floor plan to mark your answer.';
+            document.getElementById('map-hint').className   = '';
+            document.getElementById('submit-map-btn').disabled = true;
+            document.getElementById('fp-guess-pin').style.display   = 'none';
+            document.getElementById('fp-correct-pin').style.display = 'none';
+            guessX = null; guessY = null;
+        } else {
+            document.getElementById('option-a').textContent = q.option_a;
+            document.getElementById('option-b').textContent = q.option_b;
+            document.getElementById('option-c').textContent = q.option_c;
+            document.getElementById('option-d').textContent = q.option_d;
+
+            document.querySelectorAll('.option-btn').forEach(function (btn) {
+                btn.disabled = false;
+                btn.classList.remove('correct', 'incorrect', 'disabled');
+            });
+        }
     }
 
-    /* ── Submit the chosen answer to the PHP API ──────────────────────── */
+    /* ── Submit MCQ answer ────────────────────────────────────────────── */
     async function submitAnswer(answer) {
         document.querySelectorAll('.option-btn').forEach(function (btn) {
             btn.disabled = true;
@@ -152,6 +236,56 @@
 
         } catch (err) {
             console.error('Error submitting answer:', err);
+        }
+    }
+
+    /* ── Submit map (floor-plan pinpoint) answer ─────────────────────── */
+    async function submitMapAnswer() {
+        if (guessX === null) return;
+        document.getElementById('submit-map-btn').disabled = true;
+
+        try {
+            const res = await fetch('../api.php?action=submit_answer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ x: guessX, y: guessY })
+            });
+            const data = await res.json();
+
+            document.getElementById('score-display').textContent = 'Score: ' + data.score;
+
+            // Show correct pin on the floor plan
+            if (data.correct_x != null && data.correct_y != null) {
+                var pin = document.getElementById('fp-correct-pin');
+                pin.style.left    = data.correct_x + '%';
+                pin.style.top     = data.correct_y + '%';
+                pin.style.display = 'block';
+            }
+
+            // Distance / points feedback (distance is in % units)
+            var dist = data.distance;
+            var pts  = data.points_earned;
+            var max  = data.max_score;
+            var cls  = dist <= 2 ? 'map-result-correct' : dist <= 10 ? 'map-result-close' : 'map-result-far';
+            document.getElementById('map-hint').textContent = pts + ' / ' + max + ' points earned';
+            document.getElementById('map-hint').className   = cls;
+
+            setTimeout(async function () {
+                if (data.game_over) {
+                    window.location.href = 'results.html';
+                } else {
+                    var nextRes  = await fetch('../api.php?action=get_question');
+                    var nextData = await nextRes.json();
+                    if (nextData.game_over) {
+                        window.location.href = 'results.html';
+                    } else {
+                        displayQuestion(nextData);
+                    }
+                }
+            }, 3000);
+
+        } catch (err) {
+            console.error('Error submitting map answer:', err);
         }
     }
 

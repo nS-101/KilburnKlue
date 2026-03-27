@@ -11,7 +11,6 @@
         <h1>Kilburn Klues - Accessibility Guide</h1>
         <div class="header-controls">
             <a href="../index.html" class="nav-btn">Home</a>
-
             <span id="total-score" class="total-score-badge"></span>
 
             <div class="user-menu">
@@ -19,6 +18,7 @@
                     <span id="user-name">Account</span>
                     <span class="user-menu-arrow">▾</span>
                 </button>
+
 
                 <div id="user-dropdown" class="user-dropdown hidden">
                     <a href="other_buildings.html" class="dropdown-item">Coming Soon</a>
@@ -28,168 +28,397 @@
         </div>
     </header>
 
-    <main class="guide-home history-page">
-        <section class="guide-hero">
-            <h2 id="guide-heading">Accessibility in the Kilburn Building</h2>
+
+    <main class="guide-home history-page access-guide-page">
+        <section class="guide-hero access-guide-hero">
+            <span class="section-kicker">Kilburn Building</span>
+            <h2 id="guide-heading">Accessibility routes and lift guidance</h2>
             <p id="guide-message">
-                This guide is designed to make the building easier to understand and navigate,
-                with room for route information, lift access guidance, and entrance-specific advice.
+                The Kilburn building is the home of computer science students at the University of Manchester. To keep
+                with our inclusivity values, the Kilburn Building is well designed to help people who may have challenged
+                mobility. Here we will explore the variety of different ways to explore the Kilburn.
             </p>
         </section>
 
-        <article class="history-article">
-            <section class="history-section">
-                <figure class="history-figure">
-                    <div class="history-image-placeholder">
-                        Suggested image: Main accessible entrance or external approach to the building
-                    </div>
-                    <figcaption>
-                        Use an opening image that clearly shows one of the main access points to the building.
-                    </figcaption>
-                </figure>
 
-                <h2>Using this guide</h2>
-                <p>
-                    This page is intended to help users plan how they move through the Kilburn Building before they arrive
-                    and while they are inside. You can use it to explain step-free routes, entrances, lift locations,
-                    and how different parts of the building are best accessed.
-                </p>
-                <p>
-                    The aim is not just to list features, but to make the building feel easier to understand.
-                    Clear route guidance, visual references, and entrance-specific explanations can make a major
-                    difference when a user is trying to move around the building with confidence.
-                </p>
+        <section class="route-overview-grid">
+            <a class="route-overview-card" href="#route-main">
+                <div class="route-overview-image">
+                    <img src="../static/access_imgs/main_ent1.jpg" alt="Main entrance 1">
+                </div>
+                <div class="route-overview-content">
+                    <span class="route-chip">Primary route</span>
+                    <h3>Main entrance route</h3>
+                    <p>Starts at main entrance 1 and follows the numbered main-lift images in order.</p>
+                </div>
+            </a>
+
+
+            <a class="route-overview-card" href="#route-goods">
+                <div class="route-overview-image">
+                    <img src="../static/access_imgs/back_ent.jpg" alt="Main entrance 2">
+                </div>
+                <div class="route-overview-content">
+                    <span class="route-chip">Alternative route</span>
+                    <h3>Second entrance / goods lift route</h3>
+                    <p>Starts at main entrance 2 and follows the goods-lift images as the route continues.</p>
+                </div>
+            </a>
+
+
+            <a class="route-overview-card" href="#route-reference">
+                <div class="route-overview-image">
+                    <img src="" alt="Disabled Parking Close to Kilburn">
+                </div>
+                <div class="route-overview-content">
+                    <span class="route-chip">Landing points</span>
+                    <h3>More</h3>
+                    <p>Additional Information on accessbility in the Kilburn building.</p>
+                </div>
+            </a>
+        </section>
+
+
+        <article class="history-article access-article">
+            <section class="history-section route-section" id="route-main">
+                <div class="route-section-head">
+                    <div>
+                        <span class="route-section-label">Route 1</span>
+                        <h2>Main entrance to main lift route</h2>
+                        <p class="route-section-intro">
+                            This route explores the main enterence which students use in highest frequency.
+                            It is the busiest enterence, especally between 10 minutes to and past of every hour when class ends.
+                            It also has the narrowest elevator but for disabled only. However it provides the most direct route for rooms within the Kilburn.
+                            Accessible from the north side of the building off Oxford Road
+                        </p>
+                    </div>
+                </div>
+
+
+                <div class="route-steps-grid">
+                    <article class="route-step-card">
+                        <div class="route-step-image">
+                            <img src="../static/access_imgs/main_ent1.jpg" alt="Main entrance 1">
+                        </div>
+                        <div class="route-step-content">
+                            <div class="route-step-meta">
+                                <span class="route-step-number">1</span>
+                                <span class="route-step-tag">Arrival point</span>
+                            </div>
+                            <h3>Main entrance</h3>
+                            <p>Just 20 meters from Oxford Road, here is the main enterence used by many students.
+                                Recognisable by the 2 automatic doors. </p>
+                        </div>
+                    </article>
+
+
+                    <article class="route-step-card">
+                        <div class="route-step-image">
+                            <img src="../static/access_imgs/main_lift1.jpg" alt="Main lift route step 1">
+                        </div>
+                        <div class="route-step-content">
+                            <div class="route-step-meta">
+                                <span class="route-step-number">2</span>
+                                <span class="route-step-tag">Inside the entrance</span>
+                            </div>
+                            <h3>Ground Floor Lift</h3>
+                            <p>Upon entering you will come across the first lift, which will take you from the ground floor to the lower
+                                first floor. To operate the lift, you must hold down the button to the flooe you want to go to.
+                            </p>
+                        </div>
+                    </article>
+
+
+                    <article class="route-step-card">
+                        <div class="route-step-image">
+                            <img src="../static/access_imgs/main_lift1.5.jpg" alt="Main lift route intermediate step">
+                        </div>
+                        <div class="route-step-content">
+                            <div class="route-step-meta">
+                                <span class="route-step-number">3</span>
+                                <span class="route-step-tag">Alternative View</span>
+                            </div>
+                            <h3>Intermediate point</h3>
+                            <p>Here you can see the lift going from the ground floor to the first floor</p>
+                        </div>
+
+
+                    </article>
+                                        <article class="route-step-card">
+                        <div class="route-step-image">
+                            <img src="../static/access_imgs/main_lift.jpg" alt="Main lift route intermediate step">
+                        </div>
+                        <div class="route-step-content">
+                            <div class="route-step-meta">
+                                <span class="route-step-number">4</span>
+                                <span class="route-step-tag">Checkpoint</span>
+                            </div>
+                            <h3>Lower First Lift Exit</h3>
+                            <p>Here you reach the lower first exit. From here you can access many labs, such as Toothill and Colab,
+                                alongside a student area and kitchen area. Seating can be accessed via ramps found when following the path
+                                to the right of the lift exit.
+                            </p>
+                        </div>
+                    </article>
+
+
+                    <article class="route-step-card">
+                        <div class="route-step-image">
+                            <img src="../static/access_imgs/main_lift2.jpg" alt="Main lift route step 2">
+                        </div>
+                        <div class="route-step-content">
+                            <div class="route-step-meta">
+                                <span class="route-step-number">6</span>
+                                <span class="route-step-tag">Route continuation</span>
+                            </div>
+                            <h3>Access to First and Second Floor</h3>
+                            <p>In order to reach more floors another lift must be taken. This can be found on your first left from exiting the lift </p>
+                        </div>
+                    </article>
+
+
+                    <article class="route-step-card">
+                        <div class="route-step-image">
+                            <img src=" "alt="Accessability ramp next to stairs on the first floor ">
+                        </div>
+                        <div class="route-step-content">
+                            <div class="route-step-meta">
+                                <span class="route-step-number">7</span>
+                                <span class="route-step-tag">Near the lift</span>
+                            </div>
+                            <h3>Accessbility Ramp</h3>
+                            <p> To access some of the first floor you may have to use a ramp. This is clearly marked and shown here, visable when exiting the lift to the first floor</p>
+                        </div>
+                    </article>
+
+
+                    <article class="route-step-card">
+                        <div class="route-step-image">
+                            <img src="../static/access_imgs/main_lift3.jpg" alt="Main lift route step 3">
+                        </div>
+                        <div class="route-step-content">
+                            <div class="route-step-meta">
+                                <span class="route-step-number">8</span>
+                                <span class="route-step-tag">Penultimate Floor</span>
+                            </div>
+                            <h3>First Floor Lift Exit</h3>
+                            <p>From this exit you can access numerous rooms and areas. Such as the Kilburn IT, many lexture theatres, more labs and common rooms.
+                               </p>
+                        </div>
+                    </article>
+
+
+                    <article class="route-step-card">
+                        <div class="route-step-image">
+                            <img src="../static/access_imgs/main_lift4.jpg" alt="Main lift route step 4">
+                        </div>
+                        <div class="route-step-content">
+                            <div class="route-step-meta">
+                                <span class="route-step-number">9</span>
+                                <span class="route-step-tag">Final point</span>
+                            </div>
+                            <h3>Second Floor Lift Exit</h3>
+                            <p>This is the last floor of the Kilburn building. This lift is the same one which you can access from the
+                                First or Lower First floors. Here you can visit many rooms, mainly offices for members of faculty.</p>
+                        </div>
+                    </article>
+                </div>
             </section>
 
-            <section class="history-section">
-                <figure class="history-figure history-figure-right">
-                    <div class="history-image-placeholder">
-                        Suggested image: Entrance 1 and nearby lift or corridor
+
+
+
+            <section class="history-section route-section" id="route-goods">
+                <div class="route-section-head">
+                    <div>
+                        <span class="route-section-label">Route 2</span>
+                        <h2>Second entrance and goods lift route</h2>
+                        <p class="route-section-intro">
+                           This enterence serves all the same areas of the first route, however may be preferable
+                           due to large automatic doors and a large goods lift. It tends to be quiter and less crowded than
+                           the other enterence but also further away to many of the areas, such as the lower first floor.#
+                           and is avaliable to all members of staff and faculty.
+                        </p>
                     </div>
-                    <figcaption>
-                        A photo showing the first entrance and the nearest route onward would work well here.
-                    </figcaption>
-                </figure>
+                </div>
 
-                <h2>Entrance 1 route</h2>
-                <p>
-                    This section can explain how to access the building from the first entrance, including whether
-                    the entrance is step-free, whether doors are automatic or manual, and how a user reaches the lift
-                    or key corridor from that point.
-                </p>
-                <p>
-                    You can add a short walkthrough here, such as what a user sees after entering, where they turn,
-                    and how they reach the next stage of the route. Keep it simple, direct, and visual.
-                </p>
-            </section>
 
-            <section class="history-section">
-                <figure class="history-figure history-figure-left">
-                    <div class="history-image-placeholder">
-                        Suggested image: Lift accessed from Entrance 1
+                <div class="route-steps-grid route-steps-grid-short">
+                    <article class="route-step-card">
+                        <div class="route-step-image">
+                            <img src="../static/access_imgs/back_ent.jpg" alt="Main entrance 2">
+                        </div>
+                        <div class="route-step-content">
+                            <div class="route-step-meta">
+                                <span class="route-step-number">1</span>
+                                <span class="route-step-tag">Arrival point</span>
+                            </div>
+                            <h3>Rear Entrence</h3>
+                            <p> This enterence is found on the south side of the Kilburn, possesing a duel
+                                set large automatic doors, providing access to a large goods lift </p>
+                        </div>
+                    </article>
+
+
+                    <article class="route-step-card">
+                        <div class="route-step-image">
+                            <img src="../static/access_imgs/goods_lift.jpg" alt="Goods lift route step 1">
+                        </div>
+                        <div class="route-step-content">
+                            <div class="route-step-meta">
+                                <span class="route-step-number">2</span>
+                                <span class="route-step-tag">Inside the enterance</span>
+                            </div>
+                            <h3>Approach to the goods lift</h3>
+                            <p>Here shows the lift on the ground floor. Located just on the otherside of a set of automatic
+                                doors in the reception, accessed via the rear doors.
+                            </p>
+                        </div>
+                    </article>
+
+
+                    <article class="route-step-card">
+                        <div class="route-step-image">
+                            <img src="../static/access_imgs/goods_lift_btn.jpg" alt="Main entrance 2">
+                        </div>
+
+
+                        <div class="route-step-content">
+                            <div class="route-step-meta">
+                                <span class="route-step-number">3</span>
+                                <span class="route-step-tag">Route Options</span>
+                            </div>
+                            <h3>Elevator Options</h3>
+                            <p>This goods lift has access to all floors, with information about toilets and locations
+                                of some rooms. However, access to some rooms via some floors here are not recommended.  </p>
+                        </div>
+
+
+                    </article>
+                    <article class="route-step-card">
+                        <div class="route-step-image">
+                            <img src="../static/access_imgs/goods_lift_lf.jpg" alt="Main entrance 2">
+                        </div>
+                        <div class="route-step-content">
+                            <div class="route-step-meta">
+                                <span class="route-step-number">4</span>
+                                <span class="route-step-tag">inside view</span>
+                            </div>
+                            <h3>Lower First Floor</h3>
+                            <p>Access to the lower first floor via this lift is not reccomended due to, mulitple sets
+                                of manual doors. See also the internal displacement of the lift here. </p>
+                        </div>
+                    </article>
+
+
+                        <article class="route-step-card">
+                            <div class="route-step-image">
+                                <img src="../static/access_imgs/goods_lift1.jpg" alt="Goods lift route step 1">
+                            </div>
+                            <div class="route-step-content">
+                                <div class="route-step-meta">
+                                    <span class="route-step-number">5</span>
+                                    <span class="route-step-tag">Route continuation</span>
+                                </div>
+                                <h3>Access to the First Floor</h3>
+                                <p>Here allows access to the everything on the first floor, such at the Kilburn IT, lecture theatres and 2 labs
+                                    along with common rooms. Access to the 2nd floor can also be done on this floor via the
+                                    lift found within route 1. Disable toilets found shortly from this exit.
+                                </p>
+                            </div>
+               
+                    </article>
+
+
+                        <article class="route-step-card">
+                            <div class="route-step-image">
+                                <img src="../static/access_imgs/goods_lift2.jpg" alt="Goods lift route step 2">
+                            </div>
+                            <div class="route-step-content">
+                                <div class="route-step-meta">
+                                    <span class="route-step-number">6</span>
+                                    <span class="route-step-tag">final point</span>
+                                </div>
+                                <h3>Second Floor</h3>
+                                <p>Here is the last floor. You can access all rooms via here, such as teaching rooms
+                                    and faculty offices.
+                                </p>
+                            </div>
+                        </article>
                     </div>
-                    <figcaption>
-                        A clear image of the lift location from this entrance would be useful here.
-                    </figcaption>
-                </figure>
+                </section>
 
-                <h2>Lift access from Entrance 1</h2>
-                <p>
-                    This section can describe where the lift is located relative to the entrance and whether there are
-                    any features users should be aware of on the route, such as heavy doors, narrow turns, changes in level,
-                    or less obvious signage.
-                </p>
-                <p>
-                    If useful, you can also explain which floors or areas are most easily reached from this lift and how
-                    users continue their route after leaving it.
-                </p>
-            </section>
 
-            <section class="history-section">
-                <figure class="history-figure history-figure-right">
-                    <div class="history-image-placeholder">
-                        Suggested image: Entrance 2 and approach into the building
+            <section class="history-section route-section" id="route-reference">
+                <div class="route-section-head">
+                    <div>
+                        <span class="route-section-label">Additional references</span>
+                        <h2>Other entrances and useful landmarks</h2>
+                        <p class="route-section-intro">
+                            [Use this section for overflow information: backup entrances, alternative waiting points,
+                            extra lift photos, quiet routes, or landmarks that help users reorient themselves.]
+                        </p>
                     </div>
-                    <figcaption>
-                        Use an image that helps users recognise the second entrance immediately.
-                    </figcaption>
-                </figure>
+                </div>
 
-                <h2>Entrance 2 route</h2>
-                <p>
-                    This section can cover the second entrance in the same way, with details about the approach,
-                    accessibility of the entry point, and the best route onward once inside.
-                </p>
-                <p>
-                    If this entrance is better for reaching certain rooms, lifts, or corridors, this is the place
-                    to explain that. It is often helpful to describe the route from the user’s point of view,
-                    step by step.
-                </p>
-            </section>
 
-            <section class="history-section">
-                <figure class="history-figure history-figure-left">
-                    <div class="history-image-placeholder">
-                        Suggested image: Lift accessed from Entrance 2
-                    </div>
-                    <figcaption>
-                        This can be a close image of the lift itself or a wider image showing how to reach it.
-                    </figcaption>
-                </figure>
+                <div class="reference-grid">
+                    <article class="reference-card">
+                        <div class="reference-image">
+                            <img src="" alt="Disable Parking ">
+                        </div>
+                        <div class="reference-content">
+                            <h3>Accessible Parking</h3>
+                            <p>The University provides free parking to those elegable. Please see here for
+                                further detail from the university.<a href="https://www.estates.manchester.ac.uk/services/operationalservices/carparking/disabledparking/">Click Here</a>
+                            </p>
+                        </div>
+                    </article>
 
-                <h2>Lift access from Entrance 2</h2>
-                <p>
-                    Here you can explain how the second entrance connects to another lift or route through the building.
-                    If it serves as the better option for step-free access to particular areas, make that clear.
-                </p>
-                <p>
-                    This section is also a good place to mention any practical differences between the two routes,
-                    such as ease of navigation, distance, visibility of signage, or the number of doors along the way.
-                </p>
-            </section>
 
-            <section class="history-section">
-                <figure class="history-figure">
-                    <div class="history-image-placeholder">
-                        Suggested image: Corridor route, accessible toilet, reception point, or major landmark
-                    </div>
-                    <figcaption>
-                        You can use this slot for whichever practical accessibility feature is most useful.
-                    </figcaption>
-                </figure>
-
-                <h2>Other access information</h2>
-                <p>
-                    This section can be used for any additional details you want users to know, such as accessible toilets,
-                    reception points, quieter routes, important landmarks, or the best way to reach specific teaching spaces.
-                </p>
-                <p>
-                    If you want, you can also use this section to explain which route is generally easiest for first-time
-                    visitors, or to add any building-specific tips that make navigation simpler.
-                </p>
+                    <article class="reference-card">
+                        <div class="reference-image">
+                            <img src="" alt="Disabled toilet near first floor goods lift">
+                        </div>
+                        <div class="reference-content">
+                            <h3>Disabled Toilets</h3>
+                            <p>The Kilburn has a mutlitude of easy to find disabled toilets such as these by the
+                                first floor goods lift.
+                            </p>
+                        </div>
+                    </article>
+                </div>
             </section>
         </article>
 
-        <section class="guide-preview">
-            <h2>What to include on this page</h2>
+
+        <section class="guide-preview access-guide-notes">
+            <h2>What to do next?</h2>
             <div class="preview-grid">
-                <div class="preview-box">
-                    <h3>Entrance Photos</h3>
-                    <p>Show each entrance clearly so users can recognise where they need to go before arriving.</p>
-                </div>
 
-                <div class="preview-box">
-                    <h3>Lift Locations</h3>
-                    <p>Add images of the lifts and explain how they are reached from each entrance.</p>
-                </div>
 
-                <div class="preview-box">
-                    <h3>Route Walkthroughs</h3>
-                    <p>Use short, direct route descriptions to guide users through the building step by step.</p>
+                    <a href="guide_history.html" class="guide-card">
+                    <h3>Have a Look at the History</h3>
+                    <p>Explore how important minds and machienes have shape the way we look and use computers, all in Manchester.</p>
+                    </a>
+
+
+                    <a href="game.html" class="guide-card">
+                    <h3>Test What You Know In Our Quiz</h3>
+                    <p>Our brand new quiz is designed to test you knowledge of the building! Give me a try and earn you spot on the leaderboard.</p>
+                    </a>
+
+
+                    <a href="../index.html" class="guide-card">
+                    <h3>Unsure? Return to our home page</h3>
+                    <p>Explore our website at you our lesiure.</p>
+                    </a>
+
+
                 </div>
-            </div>
         </section>
     </main>
+
 
     <script>
         function getCurrentUser() {
@@ -197,11 +426,13 @@
             return storedUser ? JSON.parse(storedUser) : null;
         }
 
+
         const user = getCurrentUser();
         const userNameEl = document.getElementById('user-name');
         const authLink = document.getElementById('auth-link');
         const dropdown = document.getElementById('user-dropdown');
         const toggle = document.getElementById('user-menu-toggle');
+
 
         if (user) {
             userNameEl.textContent = user.name;
@@ -211,18 +442,21 @@
                 sessionStorage.removeItem('kk_user');
             });
 
+
             document.getElementById('guide-message').textContent =
-                `Welcome back, ${user.name}. This page can be used to explain entrances, lifts, and different accessible routes through the Kilburn Building.`;
+                `Welcome back, ${user.name}. Use this page to explain the clearest accessible routes through the Kilburn Building, including entrances, lift locations, and any route-specific guidance visitors should know.`;
         } else {
             userNameEl.textContent = 'Account';
             authLink.textContent = 'Sign In';
             authLink.href = '../index.html';
         }
 
+
         toggle.addEventListener('click', function (e) {
             e.stopPropagation();
             dropdown.classList.toggle('hidden');
         });
+
 
         document.addEventListener('click', function (e) {
             if (!document.querySelector('.user-menu').contains(e.target)) {
@@ -233,3 +467,8 @@
 <script src="../static/scores.js"></script>
 </body>
 </html>
+
+
+
+
+

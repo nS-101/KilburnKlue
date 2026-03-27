@@ -155,7 +155,10 @@ function sendCurrentQuestion($conn) {
     $q = $stmt->get_result()->fetch_assoc();
 
     if ($q) {
-        $q['image_file'] = basename($q['image_url']);
+        $q['image_file']     = basename($q['image_url']);
+        $q['floorplan_file'] = $q['floorplan_url'] ? basename($q['floorplan_url']) : null;
+        // Never expose the correct location before the user answers
+        unset($q['correct_x'], $q['correct_y']);
     }
 
     echo json_encode([
@@ -172,43 +175,77 @@ function submitAnswer($conn) {
         return;
     }
 
-    /* Accept the answer from JSON body, form-data, or query string */
-    $input  = json_decode(file_get_contents('php://input'), true);
-    $answer = '';
-    if ($input && isset($input['answer'])) {
-        $answer = $input['answer'];
-    } elseif (isset($_POST['answer'])) {
-        $answer = $_POST['answer'];
-    } elseif (isset($_GET['answer'])) {
-        $answer = $_GET['answer'];
-    }
+    $input = json_decode(file_get_contents('php://input'), true);
 
     $idx = $_SESSION['current_index'];
     $ids = $_SESSION['question_ids'];
     $qid = $ids[$idx];
 
-    $stmt = $conn->prepare('SELECT correct_answer FROM quiz_questions WHERE id = ?');
+    $stmt = $conn->prepare(
+        'SELECT question_type, correct_answer, correct_x, correct_y, score FROM quiz_questions WHERE id = ?'
+    );
     $stmt->bind_param('i', $qid);
     $stmt->execute();
     $row = $stmt->get_result()->fetch_assoc();
 
-    $isCorrect = ($answer === $row['correct_answer']);
-    if ($isCorrect) {
-        $_SESSION['score']++;
+    $questionType = isset($row['question_type']) ? $row['question_type'] : 'mcq';
+
+    if ($questionType === 'map') {
+        $gx       = ($input && isset($input['x'])) ? (float)$input['x'] : 0;
+        $gy       = ($input && isset($input['y'])) ? (float)$input['y'] : 0;
+        $cx       = (float)$row['correct_x'];
+        $cy       = (float)$row['correct_y'];
+        // Euclidean distance in percentage units (0–100 space)
+        $distance = sqrt(($gx - $cx) ** 2 + ($gy - $cy) ** 2);
+        $maxScore = $row['score'] ? (int)$row['score'] : 10;
+        // Full points within 2%, zero at 30%, linear between
+        $points   = (int)round($maxScore * max(0, min(1, (30 - $distance) / 28)));
+        $_SESSION['score'] += $points;
+        $_SESSION['current_index']++;
+        $gameOver = ($_SESSION['current_index'] >= count($ids));
+
+        echo json_encode([
+            'question_type' => 'map',
+            'correct_x'     => $cx,
+            'correct_y'     => $cy,
+            'distance'      => round($distance, 1),
+            'points_earned' => $points,
+            'max_score'     => $maxScore,
+            'game_over'     => $gameOver,
+            'score'         => $_SESSION['score'],
+            'current_index' => $_SESSION['current_index'],
+            'total'         => count($ids)
+        ]);
+    } else {
+        /* MCQ — original logic */
+        $answer = '';
+        if ($input && isset($input['answer'])) {
+            $answer = $input['answer'];
+        } elseif (isset($_POST['answer'])) {
+            $answer = $_POST['answer'];
+        } elseif (isset($_GET['answer'])) {
+            $answer = $_GET['answer'];
+        }
+
+        $isCorrect = ($answer === $row['correct_answer']);
+        if ($isCorrect) {
+            $_SESSION['score']++;
+        }
+        $_SESSION['current_index']++;
+        $gameOver = ($_SESSION['current_index'] >= count($ids));
+
+        echo json_encode([
+            'correct'        => $isCorrect,
+            'correct_answer' => $row['correct_answer'],
+            'game_over'      => $gameOver,
+            'score'          => $_SESSION['score'],
+            'current_index'  => $_SESSION['current_index'],
+            'total'          => count($ids)
+        ]);
     }
-    $_SESSION['current_index']++;
-
-    $gameOver = ($_SESSION['current_index'] >= count($ids));
-
-    echo json_encode([
-        'correct'        => $isCorrect,
-        'correct_answer' => $row['correct_answer'],
-        'game_over'      => $gameOver,
-        'score'          => $_SESSION['score'],
-        'current_index'  => $_SESSION['current_index'],
-        'total'          => count($ids)
-    ]);
 }
+
+
 
 function getResults() {
     $score = isset($_SESSION['score'])        ? $_SESSION['score']                    : 0;
