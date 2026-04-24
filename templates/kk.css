@@ -1537,5 +1537,41 @@ body {
     .map-question-wrap { padding: 0.9rem 0.95rem 1rem; }
     .map-controls { flex-direction: column; align-items: flex-start; }
     .results-actions { flex-direction: column; }
+}
+
+/* ── Alt-text caption feature ────────────────────────────────────────── */
+.kk-alt-cap {
+    display: none;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    color: var(--text-2);
+    background: var(--accent-bg);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+    padding: 4px 10px 4px 10px;
+    margin-top: 6px;
+    line-height: 1.5;
+    max-width: 100%;
+}
+
+html[data-alt-text="on"] .kk-alt-cap {
+    display: block;
+}
+
+/* Guide image grid: show overlay permanently when alt text is on */
+html[data-alt-text="on"] .image-card .image-card-overlay {
+    opacity: 1;
+}
+
+/* Alt text toggle button — active state */
+#alt-text-toggle.alt-active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+#alt-text-toggle.alt-active:hover {
+    background: var(--accent-2);
+    border-color: var(--accent-2);
+}
     .results-card { padding: 2rem 1.5rem; }
 }

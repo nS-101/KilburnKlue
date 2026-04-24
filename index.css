@@ -761,3 +761,33 @@ body {
     .nav { padding: 0 1rem; }
     .score-badge { display: none; }
 }
+
+/* ── Alt-text caption feature ────────────────────────────────────────── */
+.kk-alt-cap {
+    display: none;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    color: var(--text-2);
+    background: var(--accent-bg);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+    padding: 4px 10px 4px 10px;
+    margin-top: 6px;
+    line-height: 1.5;
+    max-width: 100%;
+}
+
+html[data-alt-text="on"] .kk-alt-cap {
+    display: block;
+}
+
+/* Alt text toggle button — active state */
+#alt-text-toggle.alt-active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+#alt-text-toggle.alt-active:hover {
+    background: var(--accent-2);
+    border-color: var(--accent-2);
+}
